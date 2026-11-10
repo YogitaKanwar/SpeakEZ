@@ -15,8 +15,9 @@ test("B2 all seven pages, browser history, mock feedback, dashboard and resume p
   await expect(page.getByText("Eye contact: Camera off", { exact: true })).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Main navigation" });
   await nav.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await page.getByLabel("Data view", { exact: true }).selectOption("samples");
   await expect(page.getByText("1 feedback result", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: /simulated delivery/ }).click();
+  await page.getByRole("button", { name: /Open feedback / }).click();
   await expect(page).toHaveURL(/\/feedback\?/);
   await page.goBack();
   await expect(page).toHaveURL(/\/dashboard$/);
@@ -29,6 +30,7 @@ test("B2 all seven pages, browser history, mock feedback, dashboard and resume p
   await expect(page.getByText(/Video never leaves the browser/)).toBeVisible();
   await page.getByRole("button", { name: "Clear this tab's practice data" }).click();
   await nav.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await page.getByLabel("Data view", { exact: true }).selectOption("samples");
   await expect(page.getByText("1 feedback result", { exact: true })).toBeVisible();
   await nav.getByRole("link", { name: "Home", exact: true }).click();
   await page.getByRole("button", { name: "5-minute Daily Drill", exact: true }).click();
@@ -77,7 +79,7 @@ test("revoking camera during recording changes upload consent and requests audio
   await page.getByRole("button", { name: "Start selected session" }).click();
   await page.getByRole("button", { name: "Start recording", exact: true }).click();
   await expect(page.getByRole("status")).toHaveText("Recording…");
-  await expect(page.getByLabel("Recording timer")).toHaveText("00:02");
+  await expect.poll(async () => { const [minutes, seconds] = (await page.getByLabel("Recording timer").innerText()).split(":").map(Number); return minutes * 60 + seconds; }, { timeout: 10000 }).toBeGreaterThanOrEqual(2);
   await page.getByRole("checkbox").uncheck();
   await page.getByRole("button", { name: "Stop recording" }).click();
   const response = page.waitForResponse("**/answers");

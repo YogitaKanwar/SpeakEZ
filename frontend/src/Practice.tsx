@@ -15,6 +15,7 @@ export const modes: { id: PracticeMode; name: string; detail: string }[] = [
 ];
 
 type Props = {
+  setupBusy?: boolean;
   retryOf?: string;
   remainingSeconds?: number;
   onBusyChange?: (busy: boolean) => void;
@@ -33,7 +34,7 @@ type Props = {
 };
 
 export default function Practice({ view, mode, setMode, webcamEnabled, setWebcamEnabled,
-  result, setResult, fromRecording, setFromRecording, sessionId, question, onRetry, retryOf, remainingSeconds, onBusyChange }: Props) {
+  result, setResult, fromRecording, setFromRecording, sessionId, question, onRetry, retryOf, remainingSeconds, onBusyChange, setupBusy = false }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [recorderBusy, setRecorderBusy] = useState(false);
@@ -105,7 +106,7 @@ export default function Practice({ view, mode, setMode, webcamEnabled, setWebcam
               {modes.map((item) => (
                 <button
                   aria-pressed={mode === item.id}
-                  disabled={recorderBusy || loading}
+                  disabled={recorderBusy || loading || setupBusy || !sessionId}
                   className={`rounded-2xl border p-4 text-left transition ${
                     mode === item.id
                       ? "border-accent bg-white shadow-card ring-1 ring-accent"
@@ -134,7 +135,7 @@ export default function Practice({ view, mode, setMode, webcamEnabled, setWebcam
               </label>
               <button
                 className="rounded-xl bg-accent px-5 py-3 font-semibold text-white shadow-card transition hover:bg-teal-800 disabled:cursor-wait disabled:opacity-60"
-                disabled={loading || recorderBusy || !sessionId}
+                disabled={loading || recorderBusy || !sessionId || setupBusy}
                 onClick={runSample}
                 type="button"
               >
@@ -148,7 +149,7 @@ export default function Practice({ view, mode, setMode, webcamEnabled, setWebcam
             )}
             <p className="mt-3 text-sm leading-6 text-slate-600">Camera consent applies only to this session. Video stays in the browser and is never uploaded; only summary numbers may be sent. You can turn it off at any time.</p>
             <CameraPanel ref={camera} enabled={webcamEnabled} onDisable={() => setWebcamEnabled(false)} />
-            <AudioRecorder mode={mode} webcamEnabled={webcamEnabled} disabled={loading || !sessionId || remainingSeconds === 0} sessionId={sessionId} retryOf={retryOf} remainingSeconds={remainingSeconds}
+            <AudioRecorder mode={mode} webcamEnabled={webcamEnabled} disabled={loading || !sessionId || setupBusy || remainingSeconds === 0} sessionId={sessionId} retryOf={retryOf} remainingSeconds={remainingSeconds}
               key={question?.id} question={question}
               onRecordingStart={() => camera.current?.begin()} onRecordingStop={() => camera.current?.end() ?? { enabled: false, gaze_ratio: null, head_pose_var: null, posture_score: null, away_events: null, slouch_events: null }}
               onBusyChange={setRecorderBusy}

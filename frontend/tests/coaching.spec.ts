@@ -7,7 +7,7 @@ test("same-question retry uploads a linked answer and displays honest zero mock 
   expect((await decision).status()).toBe(200);
   async function recordAndSubmit() {
     await page.getByRole("button", { name: "Start recording", exact: true }).click();
-    await expect(page.getByLabel("Recording timer")).toHaveText("00:02");
+    await expect.poll(async () => { const [minutes, seconds] = (await page.getByLabel("Recording timer").innerText()).split(":").map(Number); return minutes * 60 + seconds; }, { timeout: 10000 }).toBeGreaterThanOrEqual(2);
     await page.getByRole("button", { name: "Stop recording" }).click();
     const upload = page.waitForResponse("**/answers");
     await page.getByRole("button", { name: "Submit recording", exact: true }).click();

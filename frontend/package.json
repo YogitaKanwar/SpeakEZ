@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "setup:vision": "node scripts/setup-vision.mjs",
+    "predev": "npm run setup:vision",
+    "prebuild": "npm run setup:vision",
     "test:e2e": "playwright test",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

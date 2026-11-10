@@ -89,3 +89,14 @@ def test_browser_webcam_metrics_and_camera_off_contract(client):
     assert "webcam_browser_estimates" in response.json()["flags"]
     metadata["webcam_enabled"] = False
     assert client.post("/answers", headers=auth, files={"audio": ("a.wav", wav_bytes(), "audio/wav")}, data={"metadata": json.dumps(metadata)}).status_code == 422
+
+
+@pytest.mark.parametrize("field,value", [("gaze_ratio", None), ("head_pose_var", float("inf"))])
+def test_incomplete_or_nonfinite_camera_aggregates_are_422(client, field, value):
+    auth = headers()
+    session = client.post("/sessions", headers=auth, json={"camera_enabled": True}).json()
+    metrics = {"enabled": True, "gaze_ratio": .8, "head_pose_var": .02, "posture_score": .9, "away_events": [], "slouch_events": []}
+    metrics[field] = value
+    response = client.post("/answers", headers=auth, files={"audio": ("a.wav", wav_bytes(), "audio/wav")},
+                           data={"metadata": json.dumps({"session_id": session["id"], "webcam_enabled": True, "webcam_metrics": metrics})})
+    assert response.status_code == 422

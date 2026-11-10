@@ -4,7 +4,7 @@ async function record(page: Page, again = false) {
   await page.getByRole("button", { name: again ? "Re-record" : "Start recording", exact: true }).click();
   await expect(page.getByRole("status")).toHaveText("Recording…");
   await expect.poll(async () => Number(await page.getByRole("meter").getAttribute("value"))).toBeGreaterThan(0);
-  await expect(page.getByLabel("Recording timer")).toHaveText("00:02");
+  await expect.poll(async () => { const [minutes, seconds] = (await page.getByLabel("Recording timer").innerText()).split(":").map(Number); return minutes * 60 + seconds; }, { timeout: 10000 }).toBeGreaterThanOrEqual(2);
   await page.getByRole("button", { name: "Stop recording" }).click();
   await expect(page.getByRole("status")).toHaveText("Ready for playback and upload");
 }

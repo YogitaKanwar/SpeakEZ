@@ -26,3 +26,14 @@ test("Full Mock has six questions and a functional local follow-up", async ({ pa
   await expect(page.getByRole("heading", { name: "Question 2 of 7", exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Interview questions" }).getByText(/concrete example to support/)).toBeVisible();
 });
+
+test("changing mode in Session creates matching stored session and resets deadline", async ({ page }) => {
+  await page.goto("/session");
+  await expect(page.getByRole("button", { name: "Focus 15 min" })).toBeEnabled();
+  const created = page.waitForResponse((response) => response.url().endsWith("/sessions") && response.request().method() === "POST" && response.request().postDataJSON().mode === "focus_15");
+  await page.getByRole("button", { name: "Focus 15 min" }).click();
+  const session = await (await created).json();
+  expect(session.mode).toBe("focus_15");
+  await expect(page.getByRole("heading", { name: "Question 1 of 3", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Interview questions" }).getByText(/Session time left (15:00|14:\d{2})/)).toBeVisible();
+});

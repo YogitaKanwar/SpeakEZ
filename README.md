@@ -1,8 +1,10 @@
 # SpeakEZ
 
-SpeakEZ is an AI/ML communication-coaching capstone. B1 establishes a React/Vite frontend and FastAPI backend with a deterministic mock scorer. B3 adds real microphone recording, playback, and ephemeral audio ingestion. **Every score, transcript, explanation, and recommendation remains simulated; no trained ML models are loaded.**
+SpeakEZ is a communication-coaching capstone with a React/Vite frontend and FastAPI/SQLite backend. Member B workflows through B10 include real microphone recording, persistent feedback, browser-only MediaPipe camera estimates, optional LLM interviewing, resume preparation, replay, retry and progress views. **Speech scores remain simulated until Member A's actual scoring/fusion modules are integrated. Newly recorded audio receives no canned transcript. Camera estimates and local fallbacks are labelled separately.**
 
-Raw webcam video is not part of the API contract. When camera practice is enabled, only browser-computed aggregate metrics are represented. The B1 mock creates sample aggregate values and sends no video.
+See [current development status and remaining dependencies](docs/DEVELOPMENT_STATUS.md), [incoming Member A audit](docs/MEMBER_A_REMOTE_AUDIT.md), and the stage-specific notes under `docs/`. Earlier B2/B3 audit notes describe historical checkpoints.
+
+Raw webcam video is never uploaded or recorded. Calibrated local Face/Pose Landmarker estimates are reduced to contract aggregates and timestamped events. A sample-button response is still explicitly simulated; it does not claim to measure the current webcam.
 
 ## Requirements
 
@@ -63,6 +65,8 @@ npm.cmd install
 npm.cmd run dev
 ```
 
+The development/build pre-scripts prepare the local MediaPipe WASM and pinned model assets automatically when missing. These downloads stay in ignored `frontend/public/vision/`; a fresh checkout needs network access for the first asset setup. They are landmark models, not Member A's trained communication/classifier models.
+
 Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The Vite development server proxies `/api` and `/health` to the backend on port 8000. Start the backend first. Use **Start Practice** to select a mode and consent to simulated camera aggregates for this session, or use the Home **5-minute Daily Drill** shortcut. Session provides both **Try a sample answer** and real audio recording.
 
 Build the frontend for production with:
@@ -87,7 +91,7 @@ Tests validate contract fields and ranges, timestamp bounds, pause and filler sa
 
 On HTTPS or localhost, select a mode and click **Start recording**, then grant microphone permission. The app requests audio only. A timer and live microphone level meter run while recording. Click **Stop recording**, use the audio player to listen or replay, then **Re-record** or **Submit recording**. Recording stops automatically at 180 seconds. Empty recordings, recordings shorter than one second, and files larger than 10 MiB are rejected. Upload failures retain local playback and allow retry. Reloading or closing the page discards the browser recording.
 
-The browser uses native `getUserMedia` and `MediaRecorder`, preferring Opus WebM, then Ogg, then MP4. The level meter uses Web Audio and has no connection to speakers. Mode and webcam selection are captured when recording starts; re-record to change that recording's metadata. The webcam toggle still enables only B1 simulated aggregates and never requests a camera.
+The browser uses native `getUserMedia` and `MediaRecorder`, preferring Opus WebM, then Ogg, then MP4. The level meter uses Web Audio and has no connection to speakers. The current question/skill/difficulty are captured with each recording. Camera consent is optional, memory-only, revocable during recording, and reset for a new session. Denial or unavailable calibration falls back to audio-only null webcam metrics. Session-mode changes create a matching new stored session and deadline. Recording length is bounded by remaining mode time and the 180-second upload cap.
 
 `POST /api/audio/score` accepts multipart fields:
 
@@ -112,9 +116,26 @@ Playwright starts both local servers; ports 8000 and 5173 must be free. Tests ex
 
 ## B2 shell and ML handoff
 
-The seven routed pages are Home, Mode Select, Session, Feedback, Resume, Dashboard and Privacy. Camera consent is held in app memory only and resets on reload, session end and every newly started session. It can be revoked while recording, which also clears the pending upload's camera flag. Only the theme preference persists. Resume matching, database-backed dashboard trends and live camera inference are explicitly labelled as later work; B2 uses placeholders as specified by the playbook. See [B2 audit](docs/B2_AUDIT.md).
+The seven routed pages are Home, Mode Select, Session, Feedback, Resume, Dashboard and Privacy; hidden `/capture` exports labelled numeric camera features. Camera consent resets on reload/session end/new session. Browser storage retains only the anonymous identity, theme and last-feedback pointer; no audio, camera frames or full resume are written there. SQLite stores feedback, ratings and explicitly consented full resumes. See [B4 storage](docs/B4_STORAGE.md), [B5 camera](docs/B5_CAMERA.md), [B6 interviewer](docs/B6_INTERVIEW.md), [B7 resume](docs/B7_RESUME.md), [B8 replay](docs/B8_FEEDBACK.md), [B9 coaching](docs/B9_COACHING.md) and [B10 Dashboard](docs/B10_DASHBOARD.md).
 
 The UTF-16 handoff is a test fixture, never an inference model or upload fallback. The typed adapter preserves source values and reports validation issues rather than fixing them. See [sample findings](docs/sample_validation_report.json) and [Member A integration boundary and blockers](docs/ML_HANDOFF.md). `ML_MODE=real` accepts a configurable CPU/int8 processing function and calls it with normalized WAV audio, but cannot return fabricated missing scores. The frozen `simulated: true` literal also requires a coordinated provenance update before any real inference response can truthfully satisfy it. Missing modules and incomplete/incompatible output fail explicitly with 503; JSON-only scoring in real mode returns 409. The frozen response schema remains unchanged.
+
+## Persistent APIs and fallbacks
+
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /sessions` | Anonymous owner-scoped session creation |
+| `POST /answers` | Multipart audio plus question/session metadata, temporary conversion/deletion, transactional feedback storage |
+| `GET /sessions/{id}` | Retrieve saved responses after refresh |
+| `GET /dashboard` | Recording history, duration, source-separated ratings/trends and camera filters |
+| `POST /next-drill` | Member A adaptive adapter or labelled weakest-skill fallback |
+| `GET /answers/{id}/comparison` | Persisted linked retry comparison |
+| `POST /demo/seed` | Separate owner-scoped, idempotent 12-session demonstration profile |
+| `POST /interview/questions`, `/followup`, `/structure` | Validated optional LLM or local question/checklist fallback |
+| `POST /resume/extract`, `/prepare` | Local PDF extraction, matcher adapter and grounded resume questions |
+| `GET /health` | Mode/device and explicit inference readiness limitations |
+
+The browser sends its random `X-User-ID` for persisted resources. This prototype identity is not production account authentication. The default database is `backend/speakez.db`; startup creates missing tables without dropping data. `DATABASE_URL` can select another SQLite file. Demo scores and histories never modify normal drill ratings. Resume full-text storage and external LLM tailoring are separate opt-ins. The backend never retains raw audio for replay; at most three recent clips remain in tab memory and vanish on reload. B11/B12 hardening and production deployment are still pending; no production service has been deployed.
 
 ## B1 mock response notes
 

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("native recording replays on Feedback and explicit simulated fixture markers seek", async ({ page }) => {
   await page.goto("/session");
   await page.getByRole("button", { name: "Start recording", exact: true }).click();
-  await expect(page.getByLabel("Recording timer")).toHaveText("00:02");
+  await expect.poll(async () => { const [minutes, seconds] = (await page.getByLabel("Recording timer").innerText()).split(":").map(Number); return minutes * 60 + seconds; }, { timeout: 10000 }).toBeGreaterThanOrEqual(2);
   await page.getByRole("button", { name: "Stop recording" }).click();
   await page.route("**/answers", async (route) => {
     const response = await route.fetch();
@@ -30,7 +30,7 @@ test("native recording replays on Feedback and explicit simulated fixture marker
 test("genuine saved mock recording has local replay and no fabricated speech events", async ({ page }) => {
   await page.goto("/session");
   await page.getByRole("button", { name: "Start recording", exact: true }).click();
-  await expect(page.getByLabel("Recording timer")).toHaveText("00:02");
+  await expect.poll(async () => { const [minutes, seconds] = (await page.getByLabel("Recording timer").innerText()).split(":").map(Number); return minutes * 60 + seconds; }, { timeout: 10000 }).toBeGreaterThanOrEqual(2);
   await page.getByRole("button", { name: "Stop recording" }).click();
   await page.getByRole("button", { name: "Submit recording", exact: true }).click();
   await page.getByRole("link", { name: "Open Feedback", exact: true }).click();

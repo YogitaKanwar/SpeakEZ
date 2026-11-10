@@ -1,4 +1,5 @@
 from typing import Annotated, Literal
+import math
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -22,6 +23,11 @@ class ScoreRequest(BaseModel):
             raise ValueError("Webcam metrics must match current-session camera consent")
         if self.webcam_metrics and not self.webcam_enabled and any(value is not None for value in self.webcam_metrics.model_dump(exclude={"enabled"}).values()):
             raise ValueError("Camera-off metrics must be null")
+        if self.webcam_metrics and self.webcam_enabled:
+            if any(value is None for value in self.webcam_metrics.model_dump(exclude={"enabled"}).values()):
+                raise ValueError("Camera-on aggregates must be complete")
+            if not math.isfinite(self.webcam_metrics.head_pose_var):
+                raise ValueError("Head pose variance must be finite")
         return self
 
 

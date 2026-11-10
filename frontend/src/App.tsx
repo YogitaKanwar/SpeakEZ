@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import Practice, { modes } from "./Practice";
 import type { PracticeMode, ScoreResponse } from "./types";
-import { api, createSession, feedbackUrl, type Dashboard, type StoredSession } from "./api";
+import { api, createSession, feedbackUrl, type StoredSession } from "./api";
 import Capture from "./Capture";
 import Interview, { initialQuestion, type Question } from "./Interview";
 import Resume from "./Resume";
 import { clearRecordings } from "./replay";
+import DashboardPage from "./Dashboard";
 
 const button = "inline-flex items-center justify-center rounded-xl bg-accent px-5 py-3 font-semibold text-white hover:bg-teal-800";
 const card = "rounded-3xl border border-slate-200 bg-white p-6 shadow-card sm:p-8";
@@ -22,13 +23,11 @@ function Shell() {
   const [sessionKey, setSessionKey] = useState(0);
   const [result, setResultState] = useState<ScoreResponse | null>(null);
   const [fromRecording, setFromRecording] = useState(false);
-  const [history, setHistory] = useState<ScoreResponse[]>([]);
   const [resume, setResume] = useState("");
   const [job, setJob] = useState("");
   const [sessionId, setSessionId] = useState<string>();
   const pendingSession = useRef<Promise<{ id: string }> | null>(null);
   const [error, setError] = useState("");
-  const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [question, setQuestion] = useState(initialQuestion);
   const [plan, setPlan] = useState<Question[]>();
   const [retryOf, setRetryOf] = useState<string>();
@@ -36,6 +35,7 @@ function Shell() {
   const [remainingSeconds, setRemainingSeconds] = useState(300);
   const [recordingBusy, setRecordingBusy] = useState(false);
   const [workingOn, setWorkingOn] = useState("");
+  const [startingSession, setStartingSession] = useState(false);
   const [dark, setDark] = useState(() => {
     try { return localStorage.getItem("speakez-theme") === "dark"; } catch { return false; }
   });
@@ -48,11 +48,11 @@ function Shell() {
 
   function setResult(value: ScoreResponse) {
     setResultState(value);
-    setHistory((previous) => [value, ...previous].slice(0, 20));
     try { localStorage.setItem("speakez-feedback", feedbackUrl(value)); } catch { /* URL still works. */ }
   }
   async function start(selected: PracticeMode, camera = false, questions?: Question[], retry?: string) {
     setError("");
+    setStartingSession(true);
     try {
       if (selected === "drill_5" && !questions && !retry) {
         const drill = await api<{ next_skill: string; difficulty: number; question_text: string; reason: string; source: string }>("/next-drill", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: selected }) });
@@ -73,15 +73,13 @@ function Shell() {
     setSessionKey((key) => key + 1);
     navigate("/session");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not start session."); }
+    finally { setStartingSession(false); }
   }
   useEffect(() => {
     let active = true;
     if (location.pathname === "/session" && !sessionId) {
       pendingSession.current ??= createSession(mode, false);
-      void pendingSession.current.then((session) => { if (active) setSessionId(session.id); }).catch((cause) => { if (active) setError(cause.message); pendingSession.current = null; });
-    }
-    if (location.pathname === "/dashboard") {
-      void api<Dashboard>("/dashboard?include_demo=true").then((data) => { if (active) { setDashboard(data); setHistory(data.answers.map((answer) => answer.response)); } }).catch((cause) => { if (active) setError(cause.message); });
+      void pendingSession.current.then((session) => { if (active) { setSessionId(session.id); const seconds = mode === "drill_5" ? 300 : mode === "focus_15" ? 900 : 1800; setDeadline(Date.now() + seconds * 1000); setRemainingSeconds(seconds); } }).catch((cause) => { if (active) setError(cause.message); pendingSession.current = null; });
     }
     if (location.pathname === "/feedback") {
       const query = new URLSearchParams(location.search);
@@ -94,7 +92,7 @@ function Shell() {
     }
     return () => { active = false; };
   }, [location.pathname, location.search, sessionId]);
-  const practiceProps = { mode, setMode, webcamEnabled, setWebcamEnabled, result, setResult, fromRecording, setFromRecording, sessionId, question, retryOf, remainingSeconds, onBusyChange: setRecordingBusy,
+  const practiceProps = { mode, setMode: (selected: PracticeMode) => { if (selected !== mode) void start(selected, false); }, webcamEnabled, setWebcamEnabled, result, setResult, fromRecording, setFromRecording, sessionId, question, retryOf, remainingSeconds, onBusyChange: setRecordingBusy, setupBusy: startingSession,
     onRetry: () => { if (result) void start(result.mode, false, [{ id: `retry-${crypto.randomUUID()}`, question_text: result.question_text, target_skill: result.target_skill, difficulty: result.difficulty, category: "retry" }], result.answer_id); } };
 
   return (
@@ -147,7 +145,7 @@ function Shell() {
           } />
           <Route path="/session" element={<>
             {workingOn && <p className="mb-4 rounded-xl bg-teal-50 p-4">{workingOn}</p>}
-            <Interview key={`interview-${sessionKey}`} mode={mode} onQuestion={setQuestion} result={result} plan={plan} disabled={recordingBusy} deadline={deadline} onRemaining={setRemainingSeconds} />
+            <Interview key={`interview-${sessionKey}`} mode={mode} onQuestion={setQuestion} result={result} plan={plan} disabled={recordingBusy || startingSession} deadline={deadline} onRemaining={setRemainingSeconds} />
             <p className="mb-5 text-sm text-slate-600">Current mode: {modes.find((item) => item.id === mode)?.name} · Camera {webcamEnabled ? "on (local browser estimates)" : "off"}. Leaving this page discards unsubmitted browser audio.</p>
             <Practice key={`practice-${sessionKey}`} view="session" {...practiceProps} />
             <div className="mt-6 flex flex-wrap gap-4">{result && <Link className={button} to={feedbackUrl(result)}>Open Feedback</Link>}
@@ -159,20 +157,15 @@ function Shell() {
               <div className={`${card} mt-6`}><p>No feedback yet. Record an answer or try a clearly labelled mock sample.</p><Link className={`${button} mt-5`} to="/session">Go to Session</Link></div>}
           </>} />
           <Route path="/resume" element={<Resume resume={resume} setResume={setResume} job={job} setJob={setJob} onStart={(questions) => void start("focus_15", false, questions)} />} />
-          <Route path="/dashboard" element={<section className={card}>
-            <h1 className="text-3xl font-bold">Dashboard</h1>
-            <p className="mt-3 text-slate-600">Saved feedback for your anonymous browser identity. Demonstration samples are labelled separately from recordings; coaching remains simulated until real models are integrated.</p>
-            {dashboard && <p className="mt-4">{dashboard.sessions} sessions · {dashboard.practice_seconds.toFixed(1)} seconds recorded</p>}
-            {history.length ? <><p className="mt-6 text-xl font-semibold">{history.length} feedback result{history.length === 1 ? "" : "s"}</p><ul className="mt-4 space-y-3">{history.map((item, index) => <li key={`${item.answer_id}-${index}`} className="rounded-xl border border-slate-200 p-4"><button type="button" className="text-left font-semibold text-accent" onClick={() => { setResultState(item); setFromRecording(item.flags.includes("audio_analysis_unavailable")); navigate(feedbackUrl(item)); }}>{item.flags.includes("demo_sample") ? "Demo sample · " : "Recording · "}{item.mode.replace(/_/g, " ")} · {item.scores.delivery_overall} simulated delivery · Camera {item.webcam.enabled ? "on (simulated)" : "off"}</button></li>)}</ul></> : <p className="mt-6">No saved results yet. Start a practice session to see feedback here.</p>}
-            <button type="button" className={`${button} mt-6`} onClick={() => start("drill_5")}>Start Drill</button>
-          </section>} />
+          <Route path="/dashboard" element={<DashboardPage onDrill={() => void start("drill_5")} onFeedback={(item) => { setResultState(item); setFromRecording(item.flags.includes("audio_analysis_unavailable")); navigate(feedbackUrl(item)); }} />} />
           <Route path="/privacy" element={<section className={`${card} space-y-5`}>
             <h1 className="text-3xl font-bold">Privacy</h1>
             <p>Audio is captured only after microphone permission and Start recording. It leaves the browser only when you submit. The backend converts it locally and deletes the uploaded and converted files after processing, including on errors.</p>
             <p>Video never leaves the browser and is never recorded. Camera consent is optional and applies to the current session only; turn it off at any time in Session. Face and pose landmarks run locally. Only summary metrics and timestamped events are uploaded with audio. Browser estimates use a rule-based fallback until a compatible trained classifier is loaded.</p>
             <p>Scores and audio features are simulated. Newly recorded audio has no transcript because transcription is not connected yet.</p>
+            <p>If an LLM provider is configured, question generation, requested follow-ups and numerical comparison tips may be sent to it. Resume tailoring requires the separate opt-in checkbox. Automatic structure checklists stay local.</p>
             <p>Feedback and skill ratings are saved in a local SQLite database under a random anonymous browser identity. Your anonymous identifier and theme preference are saved in browser storage. Resume drafts stay in this tab unless you explicitly consent to saving them. Raw audio is deleted after processing; replay uses only the browser's temporary copy.</p>
-            <button type="button" className="rounded-xl border border-accent px-5 py-3 font-semibold text-accent" onClick={() => { clearRecordings(); setHistory([]); setResultState(null); setResume(""); setJob(""); setWebcamEnabled(false); setDraftCamera(false); setSessionKey((key) => key + 1); }}>Clear this tab's practice data</button>
+            <button type="button" className="rounded-xl border border-accent px-5 py-3 font-semibold text-accent" onClick={() => { clearRecordings(); setResultState(null); setResume(""); setJob(""); setWebcamEnabled(false); setDraftCamera(false); setSessionKey((key) => key + 1); }}>Clear this tab's practice data</button>
           </section>} />
           <Route path="*" element={<section className={card}><h1 className="text-3xl font-bold">Page not found</h1><Link className={`${button} mt-6`} to="/">Return Home</Link></section>} />
           <Route path="/capture" element={<Capture />} />
