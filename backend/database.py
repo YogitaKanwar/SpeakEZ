@@ -67,6 +67,18 @@ class SavedResume(Base):
     created_at: Mapped[str] = mapped_column(default=now)
 
 
+class RetryLink(Base):
+    __tablename__ = "retry_links"
+    after_id: Mapped[str] = mapped_column(ForeignKey("answers.id"), primary_key=True)
+    before_id: Mapped[str] = mapped_column(ForeignKey("answers.id"), index=True)
+
+
+class DemoProfile(Base):
+    __tablename__ = "demo_profiles"
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    demo_id: Mapped[str] = mapped_column(ForeignKey("users.id"), unique=True)
+
+
 DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{Path(__file__).with_name('speakez.db').as_posix()}")
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False, "timeout": 15})
 

@@ -31,6 +31,11 @@ function Shell() {
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [question, setQuestion] = useState(initialQuestion);
   const [plan, setPlan] = useState<Question[]>();
+  const [retryOf, setRetryOf] = useState<string>();
+  const [deadline, setDeadline] = useState(Date.now() + 300000);
+  const [remainingSeconds, setRemainingSeconds] = useState(300);
+  const [recordingBusy, setRecordingBusy] = useState(false);
+  const [workingOn, setWorkingOn] = useState("");
   const [dark, setDark] = useState(() => {
     try { return localStorage.getItem("speakez-theme") === "dark"; } catch { return false; }
   });
@@ -46,12 +51,20 @@ function Shell() {
     setHistory((previous) => [value, ...previous].slice(0, 20));
     try { localStorage.setItem("speakez-feedback", feedbackUrl(value)); } catch { /* URL still works. */ }
   }
-  async function start(selected: PracticeMode, camera = false, questions?: Question[]) {
+  async function start(selected: PracticeMode, camera = false, questions?: Question[], retry?: string) {
     setError("");
     try {
+      if (selected === "drill_5" && !questions && !retry) {
+        const drill = await api<{ next_skill: string; difficulty: number; question_text: string; reason: string; source: string }>("/next-drill", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: selected }) });
+        questions = [{ id: `drill-${crypto.randomUUID()}`, question_text: drill.question_text, target_skill: drill.next_skill, difficulty: drill.difficulty, category: "daily_drill" }];
+        setWorkingOn(`${drill.reason} (${drill.source.replace(/_/g, " ")})`);
+      } else setWorkingOn("");
       const session = await createSession(selected, camera);
       setSessionId(session.id);
       setPlan(questions);
+      setRetryOf(retry);
+      const seconds = selected === "drill_5" ? 300 : selected === "focus_15" ? 900 : 1800;
+      setDeadline(Date.now() + seconds * 1000); setRemainingSeconds(seconds);
     setMode(selected);
     setWebcamEnabled(camera);
     setDraftCamera(false);
@@ -81,8 +94,8 @@ function Shell() {
     }
     return () => { active = false; };
   }, [location.pathname, location.search, sessionId]);
-  const practiceProps = { mode, setMode, webcamEnabled, setWebcamEnabled, result, setResult, fromRecording, setFromRecording, sessionId, question,
-    onRetry: () => { if (result) void start(result.mode, false, [{ id: `retry-${crypto.randomUUID()}`, question_text: result.question_text, target_skill: result.target_skill, difficulty: result.difficulty, category: "retry" }]); } };
+  const practiceProps = { mode, setMode, webcamEnabled, setWebcamEnabled, result, setResult, fromRecording, setFromRecording, sessionId, question, retryOf, remainingSeconds, onBusyChange: setRecordingBusy,
+    onRetry: () => { if (result) void start(result.mode, false, [{ id: `retry-${crypto.randomUUID()}`, question_text: result.question_text, target_skill: result.target_skill, difficulty: result.difficulty, category: "retry" }], result.answer_id); } };
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
@@ -133,9 +146,10 @@ function Shell() {
             </section>
           } />
           <Route path="/session" element={<>
-            <Interview key={sessionKey} mode={mode} onQuestion={setQuestion} result={result} plan={plan} />
+            {workingOn && <p className="mb-4 rounded-xl bg-teal-50 p-4">{workingOn}</p>}
+            <Interview key={`interview-${sessionKey}`} mode={mode} onQuestion={setQuestion} result={result} plan={plan} disabled={recordingBusy} deadline={deadline} onRemaining={setRemainingSeconds} />
             <p className="mb-5 text-sm text-slate-600">Current mode: {modes.find((item) => item.id === mode)?.name} · Camera {webcamEnabled ? "on (local browser estimates)" : "off"}. Leaving this page discards unsubmitted browser audio.</p>
-            <Practice key={sessionKey} view="session" {...practiceProps} />
+            <Practice key={`practice-${sessionKey}`} view="session" {...practiceProps} />
             <div className="mt-6 flex flex-wrap gap-4">{result && <Link className={button} to={feedbackUrl(result)}>Open Feedback</Link>}
               <button type="button" className="rounded-xl border border-slate-200 px-5 py-3" onClick={() => { setSessionId(undefined); pendingSession.current = null; setWebcamEnabled(false); setDraftCamera(false); setSessionKey((key) => key + 1); navigate("/modes"); }}>End session</button></div>
           </>} />

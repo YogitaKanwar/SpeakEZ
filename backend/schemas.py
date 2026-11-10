@@ -14,6 +14,7 @@ class ScoreRequest(BaseModel):
     difficulty: int = Field(default=2, ge=1, le=5)
     webcam_enabled: bool = False
     webcam_metrics: "Webcam | None" = None
+    retry_of: str | None = None
 
     @model_validator(mode="after")
     def current_camera_consent(self):

@@ -205,3 +205,11 @@ def test_bad_nested_camera_fields_are_reported(field, value):
     report = inspect_audio_output(raw, fixture=True)
     assert report.response is None
     assert "invalid_field" in codes(report)
+
+
+def test_multiword_filler_span_aligns_without_changing_source():
+    raw = complete_fixture()
+    raw["speech"]["filler_events"] = [{"word": "Hi I'm", "start": .2, "end": .72}]
+    report = inspect_audio_output(raw, fixture=True)
+    assert "filler_alignment" not in codes(report)
+    assert report.source.speech.filler_events[0].word == "Hi I'm"

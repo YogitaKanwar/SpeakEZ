@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 
 import database as db
 from schemas import PracticeMode, ScoreRequest, ScoreResponse
+from coaching import DrillInput, choose_drill, dashboard_summary
 
 
 class SessionInput(BaseModel):
@@ -23,16 +24,27 @@ def owner(header: str | None) -> str:
         raise HTTPException(400, "A valid anonymous X-User-ID is required.") from error
 
 
-def owned_session(connection, session_id: str, user_id: str):
+def owned_session(connection, session_id: str, user_id: str, writable=False):
     record = connection.get(db.PracticeSession, session_id)
-    if record is None or record.user_id != user_id:
+    if record is None:
         raise HTTPException(404, "Session not found.")
+    if record.user_id != user_id:
+        profile = connection.get(db.DemoProfile, user_id)
+        if writable or not profile or profile.demo_id != record.user_id:
+            raise HTTPException(404, "Session not found.")
     return record
 
 
-def save_response(response: ScoreResponse, user_id: str, origin="recording"):
+def save_response(response: ScoreResponse, user_id: str, origin="recording", retry_of: str | None = None):
     with db.connection() as connection:
-        owned_session(connection, response.session_id, user_id)
+        owned_session(connection, response.session_id, user_id, writable=True)
+        if retry_of:
+            before = connection.get(db.Answer, retry_of)
+            if not before:
+                raise HTTPException(404, "Retry answer not found.")
+            owned_session(connection, before.session_id, user_id)
+            if any(before.response[key] != getattr(response, key) for key in ("question_text", "target_skill", "difficulty")):
+                raise HTTPException(422, "A retry must preserve the question, skill and difficulty.")
         previous = connection.get(db.Answer, response.answer_id)
         if previous:
             if previous.session_id != response.session_id:
@@ -41,6 +53,8 @@ def save_response(response: ScoreResponse, user_id: str, origin="recording"):
         connection.add(db.Answer(id=response.answer_id, session_id=response.session_id,
                                  response=response.model_dump(), origin=origin))
         connection.flush()
+        if retry_of:
+            connection.add(db.RetryLink(after_id=response.answer_id, before_id=retry_of))
         source = "demo" if origin == "sample" else "simulated" if response.simulated else "measured"
         for skill, rating in response.adaptive.skill_ratings.items():
             existing = connection.get(db.SkillRating, (user_id, skill, source))
@@ -94,40 +108,38 @@ def router_for(score_upload):
             user_id = owner(x_user_id)
             request = ScoreRequest.model_validate_json(metadata)
             with db.connection() as connection:
-                owned_session(connection, request.session_id, user_id)
+                owned_session(connection, request.session_id, user_id, writable=True)
             response = score_upload(audio, request)
-            return save_response(response, user_id)
+            return save_response(response, user_id, retry_of=request.retry_of)
         except ValidationError as error:
             raise HTTPException(422, "Invalid recording metadata.") from error
         finally:
             audio.file.close()
 
     @router.get("/dashboard")
-    def dashboard(camera: Literal["on", "off"] | None = None, include_demo: bool = False,
+    def dashboard(camera: Literal["on", "off"] | None = None, include_demo: bool = False, demo: bool = False,
                   x_user_id: str | None = Header(default=None)):
         user_id = owner(x_user_id)
         with db.connection() as connection:
-            query = select(db.Answer).join(db.PracticeSession).where(db.PracticeSession.user_id == user_id)
-            if not include_demo:
+            profile = connection.get(db.DemoProfile, user_id) if demo else None
+            target_id = profile.demo_id if profile else user_id if not demo else "missing-demo"
+            query = select(db.Answer).join(db.PracticeSession).where(db.PracticeSession.user_id == target_id)
+            if not include_demo and not demo:
                 query = query.where(db.Answer.origin != "sample")
             answers = connection.scalars(query.order_by(db.Answer.created_at.desc())).all()
             if camera:
                 answers = [answer for answer in answers if answer.response["webcam"]["enabled"] == (camera == "on")]
-            source = "simulated"
-            ratings = connection.scalars(select(db.SkillRating).where(db.SkillRating.user_id == user_id, db.SkillRating.source == source)).all()
+            source = "demo" if demo else "simulated"
+            ratings = connection.scalars(select(db.SkillRating).where(db.SkillRating.user_id == target_id, db.SkillRating.source == source)).all()
             return {"answers": [answer_json(answer) for answer in answers],
                     "sessions": len({answer.session_id for answer in answers}),
                     "practice_seconds": sum(answer.response["duration_sec"] for answer in answers if answer.origin == "recording"),
                     "skill_ratings": {rating.skill: rating.rating for rating in ratings}, "skill_source": source,
-                    "demo_included": include_demo}
+                    "demo_included": include_demo or demo, **dashboard_summary(answers, ratings, demo)}
 
     @router.post("/next-drill")
-    def next_drill(x_user_id: str | None = Header(default=None)):
+    def next_drill(body: DrillInput = DrillInput(), x_user_id: str | None = Header(default=None)):
         user_id = owner(x_user_id)
-        with db.connection() as connection:
-            ratings = connection.scalars(select(db.SkillRating).where(db.SkillRating.user_id == user_id, db.SkillRating.source == "simulated")).all()
-            skill = min(ratings, key=lambda item: (item.rating, item.skill)).skill if ratings else "self_introduction"
-        return {"next_skill": skill, "difficulty": 2, "question_text": "Tell me about yourself.",
-                "source": "deterministic_fallback", "reason": "Lowest available simulated skill rating; default introduction for new users."}
+        return choose_drill(user_id, body)
 
     return router

@@ -11,6 +11,8 @@ const newId = () => crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(n
   (value) => value.toString(16).padStart(2, "0")).join("");
 type Phase = "idle" | "requesting" | "recording" | "ready" | "submitting" | "submitted";
 type Props = {
+  retryOf?: string;
+  remainingSeconds?: number;
   question?: Question;
   onRecordingStart?: () => void;
   onRecordingStop?: () => WebcamMetrics;
@@ -22,7 +24,8 @@ type Props = {
   disabled: boolean;
 };
 
-export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyChange, disabled, sessionId, onRecordingStart, onRecordingStop, question = initialQuestion }: Props) {
+export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyChange, disabled, sessionId, onRecordingStart, onRecordingStop, question = initialQuestion, retryOf, remainingSeconds }: Props) {
+  const recordingLimit = Math.min(MAX_SECONDS, Math.max(1, remainingSeconds ?? MAX_SECONDS));
   const [phase, setPhase] = useState<Phase>("idle");
   const [seconds, setSeconds] = useState(0);
   const [level, setLevel] = useState(0);
@@ -75,7 +78,7 @@ export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyCha
   }, [blob]);
 
   const busy = phase === "requesting" || phase === "recording" || phase === "submitting";
-  useEffect(() => { onBusyChange(busy); }, [busy, onBusyChange]);
+  useEffect(() => { onBusyChange(busy || phase === "ready"); }, [busy, phase, onBusyChange]);
 
   function stop() {
     if (recorder.current?.state === "recording") {
@@ -100,6 +103,7 @@ export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyCha
       session_id: sessionId ?? session.current, answer_id: newId(), mode,
       question_text: question.question_text, target_skill: question.target_skill, difficulty: question.difficulty,
       webcam_enabled: webcamEnabled,
+      ...(retryOf ? { retry_of: retryOf } : {}),
     };
     try {
       const microphone = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
@@ -158,7 +162,7 @@ export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyCha
       started.current = performance.now();
       media.start(250);
       onRecordingStart?.();
-      limitTimer.current = window.setTimeout(stop, MAX_SECONDS * 1000);
+      limitTimer.current = window.setTimeout(stop, recordingLimit * 1000);
       setPhase("recording");
       const samples = new Uint8Array(256);
       function tick() {
@@ -170,7 +174,7 @@ export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyCha
           const rms = Math.sqrt(samples.reduce((sum, value) => sum + ((value - 128) / 128) ** 2, 0) / samples.length);
           setLevel(Math.min(100, rms * 300));
         }
-        if (elapsed >= MAX_SECONDS) { stop(); return; }
+        if (elapsed >= recordingLimit) { stop(); return; }
         frame.current = requestAnimationFrame(tick);
       }
       tick();

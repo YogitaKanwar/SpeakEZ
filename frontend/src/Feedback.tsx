@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { recordingUrl } from "./replay";
 import type { ScoreResponse } from "./types";
+import Comparison from "./Comparison";
 const ScoreChart = lazy(() => import("./ScoreChart"));
 const scoreNames = { fluency: "Fluency", prosody: "Prosody", disfluency: "Disfluency", relevance: "Relevance", structure: "Structure", delivery_overall: "Overall delivery" };
 type Check = { name: string; present: boolean; evidence: string };
@@ -37,6 +38,7 @@ export default function Feedback({ result, fromRecording, onRetry }: { result: S
     setSelected(label + ` at ${time.toFixed(2)} seconds. ` + (result.explanations.find((item) => item.timestamp !== null && Math.abs(item.timestamp - time) < .3)?.text ?? "Review this moment in your recording."));
   }
   return <section className="mt-8 space-y-6" aria-label="Answer feedback">
+    <Comparison answerId={result.answer_id} />
     <div className="rounded-3xl bg-white p-6 shadow-card sm:p-8">
       <p className="text-sm text-slate-600">{fromRecording ? "Recording received · simulated feedback" : "Sample answer feedback"}</p>
       <h2 className="mt-1 text-2xl font-bold">Delivery scores</h2>

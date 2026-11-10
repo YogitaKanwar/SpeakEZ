@@ -131,7 +131,16 @@ def inspect_audio_output(raw: dict, *, duration_sec: float | None = None,
                 if overlapping:
                     add("pause_word_overlap", path, f"Pause overlaps word indices {overlapping}.")
     for index, filler in enumerate(speech.filler_events):
-        if not any(word == filler for word in speech.words):
+        phrase = re.findall(r"[\w']+", filler.word.lower())
+        aligned = any(word == filler for word in speech.words)
+        if not aligned:
+            for first in range(len(speech.words)):
+                for last in range(first, min(len(speech.words), first + 6)):
+                    span = speech.words[first:last + 1]
+                    if (abs(span[0].start - filler.start) < 1e-6 and abs(span[-1].end - filler.end) < 1e-6
+                        and re.findall(r"[\w']+", " ".join(word.word for word in span).lower()) == phrase):
+                        aligned = True
+        if not aligned:
             add("filler_alignment", f"speech.filler_events.{index}", "Filler must match a word and its timestamps exactly.")
         token = filler.word.lower().strip(".,!?:;")
         if token in {"actually", "like", "well", "so", "you know", "basically", "literally"}:
@@ -176,7 +185,7 @@ def inspect_audio_output(raw: dict, *, duration_sec: float | None = None,
             "Real inference cannot be represented by the frozen simulated=true contract. A coordinated contract revision is required.")
 
     if request is not None and not any(issue.severity == "error" for issue in report.issues):
-        payload = request.model_dump(exclude={"webcam_enabled", "webcam_metrics"})
+        payload = request.model_dump(exclude={"webcam_enabled", "webcam_metrics", "retry_of"})
         payload.update(speech.model_dump(), duration_sec=duration, audio_features=features.model_dump(),
                        scores=source.scores.model_dump(), webcam=source.webcam.model_dump(),
                        explanations=[item.model_dump() for item in source.explanations],
