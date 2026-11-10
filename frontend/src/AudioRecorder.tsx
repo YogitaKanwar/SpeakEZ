@@ -2,14 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import type { PracticeMode, ScoreResponse } from "./types";
 import { authHeaders } from "./api";
 import { cameraOff, type WebcamMetrics } from "./vision";
+import { initialQuestion, type Question } from "./Interview";
 
 const MAX_SECONDS = 180;
 const MAX_BYTES = 10 * 1024 * 1024;
-const QUESTION = "Tell me about yourself.";
 const newId = () => crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)),
   (value) => value.toString(16).padStart(2, "0")).join("");
 type Phase = "idle" | "requesting" | "recording" | "ready" | "submitting" | "submitted";
 type Props = {
+  question?: Question;
   onRecordingStart?: () => void;
   onRecordingStop?: () => WebcamMetrics;
   sessionId?: string;
@@ -20,7 +21,7 @@ type Props = {
   disabled: boolean;
 };
 
-export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyChange, disabled, sessionId, onRecordingStart, onRecordingStop }: Props) {
+export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyChange, disabled, sessionId, onRecordingStart, onRecordingStop, question = initialQuestion }: Props) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [seconds, setSeconds] = useState(0);
   const [level, setLevel] = useState(0);
@@ -96,7 +97,7 @@ export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyCha
     setPhase("requesting");
     metadata.current = {
       session_id: sessionId ?? session.current, answer_id: newId(), mode,
-      question_text: QUESTION, target_skill: "self_introduction", difficulty: 2,
+      question_text: question.question_text, target_skill: question.target_skill, difficulty: question.difficulty,
       webcam_enabled: webcamEnabled,
     };
     try {
@@ -222,7 +223,7 @@ export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyCha
   return (
     <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5" aria-labelledby="record-heading">
       <h2 id="record-heading" className="text-lg font-bold">Record your answer</h2>
-      <p className="mt-2 font-medium">{QUESTION}</p>
+      <p className="mt-2 font-medium">{question.question_text}</p>
       <p className="mt-2 text-sm text-slate-600">1–180 seconds · up to 10 MiB. Audio is deleted after processing. Scores are simulated; transcription is unavailable.</p>
       <div className="mt-4 flex items-center gap-4">
         <span aria-label="Recording timer" className="font-mono">{Math.floor(seconds / 60).toString().padStart(2, "0")}:{Math.floor(seconds % 60).toString().padStart(2, "0")}</span>

@@ -4,6 +4,7 @@ import type { ScoreResponse } from "./types";
 import AudioRecorder from "./AudioRecorder";
 import { authHeaders } from "./api";
 import CameraPanel, { type CameraHandle } from "./CameraPanel";
+import type { Question } from "./Interview";
 
 const ScoreChart = lazy(() => import("./ScoreChart"));
 
@@ -23,6 +24,7 @@ const scoreNames: Record<string, string> = {
 };
 
 type Props = {
+  question?: Question;
   sessionId?: string;
   view: "session" | "feedback";
   mode: PracticeMode;
@@ -36,7 +38,7 @@ type Props = {
 };
 
 export default function Practice({ view, mode, setMode, webcamEnabled, setWebcamEnabled,
-  result, setResult, fromRecording, setFromRecording, sessionId }: Props) {
+  result, setResult, fromRecording, setFromRecording, sessionId, question }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [recorderBusy, setRecorderBusy] = useState(false);
@@ -60,6 +62,7 @@ export default function Practice({ view, mode, setMode, webcamEnabled, setWebcam
         headers: { "Content-Type": "application/json", ...(sessionId ? authHeaders() : {}) },
         body: JSON.stringify({
           mode,
+          ...(question ? { question_text: question.question_text, target_skill: question.target_skill, difficulty: question.difficulty } : {}),
           ...(sessionId ? { session_id: sessionId, answer_id: crypto.randomUUID() } : {}),
           webcam_enabled: webcamEnabled,
         }),
@@ -155,6 +158,7 @@ export default function Practice({ view, mode, setMode, webcamEnabled, setWebcam
             <p className="mt-3 text-sm leading-6 text-slate-600">Camera consent applies only to this session. Video stays in the browser and is never uploaded; only summary numbers may be sent. You can turn it off at any time.</p>
             <CameraPanel ref={camera} enabled={webcamEnabled} onDisable={() => setWebcamEnabled(false)} />
             <AudioRecorder mode={mode} webcamEnabled={webcamEnabled} disabled={loading || !sessionId} sessionId={sessionId}
+              key={question?.id} question={question}
               onRecordingStart={() => camera.current?.begin()} onRecordingStop={() => camera.current?.end() ?? { enabled: false, gaze_ratio: null, head_pose_var: null, posture_score: null, away_events: null, slouch_events: null }}
               onBusyChange={setRecorderBusy}
               onResult={(response) => { setResult(response); setFromRecording(true); }} />

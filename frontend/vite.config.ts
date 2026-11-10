@@ -11,6 +11,7 @@ export default defineConfig({
       "/answers": "http://127.0.0.1:8000",
       "/dashboard": { target: "http://127.0.0.1:8000", bypass: (request) => request.headers.accept?.includes("text/html") ? "/index.html" : undefined },
       "/next-drill": "http://127.0.0.1:8000",
+      "/interview": "http://127.0.0.1:8000",
     },
   },
 });

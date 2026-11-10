@@ -1,0 +1,422 @@
+[
+  {
+    "id": "00intro-1",
+    "question_text": "Tell me about yourself. Use a short, simple example.",
+    "target_skill": "self_introduction",
+    "difficulty": 1,
+    "category": "introduction"
+  },
+  {
+    "id": "00intro-2",
+    "question_text": "Tell me about yourself.",
+    "target_skill": "self_introduction",
+    "difficulty": 2,
+    "category": "introduction"
+  },
+  {
+    "id": "00intro-3",
+    "question_text": "Tell me about yourself. Explain the reasoning behind your choices.",
+    "target_skill": "self_introduction",
+    "difficulty": 3,
+    "category": "introduction"
+  },
+  {
+    "id": "00intro-4",
+    "question_text": "Tell me about yourself. Include constraints, alternatives, and measurable outcomes.",
+    "target_skill": "self_introduction",
+    "difficulty": 4,
+    "category": "introduction"
+  },
+  {
+    "id": "00intro-5",
+    "question_text": "Tell me about yourself. Compare alternative approaches and explain what you would change next time.",
+    "target_skill": "self_introduction",
+    "difficulty": 5,
+    "category": "introduction"
+  },
+  {
+    "id": "01achievement-1",
+    "question_text": "Describe a project you are proud of. What was your action and the result? Use a short, simple example.",
+    "target_skill": "structure",
+    "difficulty": 1,
+    "category": "behavioural"
+  },
+  {
+    "id": "01achievement-2",
+    "question_text": "Describe a project you are proud of. What was your action and the result?",
+    "target_skill": "structure",
+    "difficulty": 2,
+    "category": "behavioural"
+  },
+  {
+    "id": "01achievement-3",
+    "question_text": "Describe a project you are proud of. What was your action and the result? Explain the reasoning behind your choices.",
+    "target_skill": "structure",
+    "difficulty": 3,
+    "category": "behavioural"
+  },
+  {
+    "id": "01achievement-4",
+    "question_text": "Describe a project you are proud of. What was your action and the result? Include constraints, alternatives, and measurable outcomes.",
+    "target_skill": "structure",
+    "difficulty": 4,
+    "category": "behavioural"
+  },
+  {
+    "id": "01achievement-5",
+    "question_text": "Describe a project you are proud of. What was your action and the result? Compare alternative approaches and explain what you would change next time.",
+    "target_skill": "structure",
+    "difficulty": 5,
+    "category": "behavioural"
+  },
+  {
+    "id": "02technical-1",
+    "question_text": "Explain a technical concept to someone without your background. Use a short, simple example.",
+    "target_skill": "fluency",
+    "difficulty": 1,
+    "category": "technical"
+  },
+  {
+    "id": "02technical-2",
+    "question_text": "Explain a technical concept to someone without your background.",
+    "target_skill": "fluency",
+    "difficulty": 2,
+    "category": "technical"
+  },
+  {
+    "id": "02technical-3",
+    "question_text": "Explain a technical concept to someone without your background. Explain the reasoning behind your choices.",
+    "target_skill": "fluency",
+    "difficulty": 3,
+    "category": "technical"
+  },
+  {
+    "id": "02technical-4",
+    "question_text": "Explain a technical concept to someone without your background. Include constraints, alternatives, and measurable outcomes.",
+    "target_skill": "fluency",
+    "difficulty": 4,
+    "category": "technical"
+  },
+  {
+    "id": "02technical-5",
+    "question_text": "Explain a technical concept to someone without your background. Compare alternative approaches and explain what you would change next time.",
+    "target_skill": "fluency",
+    "difficulty": 5,
+    "category": "technical"
+  },
+  {
+    "id": "03motivation-1",
+    "question_text": "Why are you interested in this role, and how does your experience support that interest? Use a short, simple example.",
+    "target_skill": "relevance",
+    "difficulty": 1,
+    "category": "motivation"
+  },
+  {
+    "id": "03motivation-2",
+    "question_text": "Why are you interested in this role, and how does your experience support that interest?",
+    "target_skill": "relevance",
+    "difficulty": 2,
+    "category": "motivation"
+  },
+  {
+    "id": "03motivation-3",
+    "question_text": "Why are you interested in this role, and how does your experience support that interest? Explain the reasoning behind your choices.",
+    "target_skill": "relevance",
+    "difficulty": 3,
+    "category": "motivation"
+  },
+  {
+    "id": "03motivation-4",
+    "question_text": "Why are you interested in this role, and how does your experience support that interest? Include constraints, alternatives, and measurable outcomes.",
+    "target_skill": "relevance",
+    "difficulty": 4,
+    "category": "motivation"
+  },
+  {
+    "id": "03motivation-5",
+    "question_text": "Why are you interested in this role, and how does your experience support that interest? Compare alternative approaches and explain what you would change next time.",
+    "target_skill": "relevance",
+    "difficulty": 5,
+    "category": "motivation"
+  },
+  {
+    "id": "04pitch-1",
+    "question_text": "Pitch an idea that would make everyday work simpler. Use a short, simple example.",
+    "target_skill": "delivery",
+    "difficulty": 1,
+    "category": "pitch"
+  },
+  {
+    "id": "04pitch-2",
+    "question_text": "Pitch an idea that would make everyday work simpler.",
+    "target_skill": "delivery",
+    "difficulty": 2,
+    "category": "pitch"
+  },
+  {
+    "id": "04pitch-3",
+    "question_text": "Pitch an idea that would make everyday work simpler. Explain the reasoning behind your choices.",
+    "target_skill": "delivery",
+    "difficulty": 3,
+    "category": "pitch"
+  },
+  {
+    "id": "04pitch-4",
+    "question_text": "Pitch an idea that would make everyday work simpler. Include constraints, alternatives, and measurable outcomes.",
+    "target_skill": "delivery",
+    "difficulty": 4,
+    "category": "pitch"
+  },
+  {
+    "id": "04pitch-5",
+    "question_text": "Pitch an idea that would make everyday work simpler. Compare alternative approaches and explain what you would change next time.",
+    "target_skill": "delivery",
+    "difficulty": 5,
+    "category": "pitch"
+  },
+  {
+    "id": "05conflict-1",
+    "question_text": "Tell me about a disagreement you helped resolve. Use a short, simple example.",
+    "target_skill": "structure",
+    "difficulty": 1,
+    "category": "behavioural"
+  },
+  {
+    "id": "05conflict-2",
+    "question_text": "Tell me about a disagreement you helped resolve.",
+    "target_skill": "structure",
+    "difficulty": 2,
+    "category": "behavioural"
+  },
+  {
+    "id": "05conflict-3",
+    "question_text": "Tell me about a disagreement you helped resolve. Explain the reasoning behind your choices.",
+    "target_skill": "structure",
+    "difficulty": 3,
+    "category": "behavioural"
+  },
+  {
+    "id": "05conflict-4",
+    "question_text": "Tell me about a disagreement you helped resolve. Include constraints, alternatives, and measurable outcomes.",
+    "target_skill": "structure",
+    "difficulty": 4,
+    "category": "behavioural"
+  },
+  {
+    "id": "05conflict-5",
+    "question_text": "Tell me about a disagreement you helped resolve. Compare alternative approaches and explain what you would change next time.",
+    "target_skill": "structure",
+    "difficulty": 5,
+    "category": "behavioural"
+  },
+  {
+    "id": "06failure-1",
+    "question_text": "Describe a mistake, how you responded, and what you learned. Use a short, simple example.",
+    "target_skill": "structure",
+    "difficulty": 1,
+    "category": "behavioural"
+  },
+  {
+    "id": "06failure-2",
+    "question_text": "Describe a mistake, how you responded, and what you learned.",
+    "target_skill": "structure",
+    "difficulty": 2,
+    "category": "behavioural"
+  },
+  {
+    "id": "06failure-3",
+    "question_text": "Describe a mistake, how you responded, and what you learned. Explain the reasoning behind your choices.",
+    "target_skill": "structure",
+    "difficulty": 3,
+    "category": "behavioural"
+  },
+  {
+    "id": "06failure-4",
+    "question_text": "Describe a mistake, how you responded, and what you learned. Include constraints, alternatives, and measurable outcomes.",
+    "target_skill": "structure",
+    "difficulty": 4,
+    "category": "behavioural"
+  },
+  {
+    "id": "06failure-5",
+    "question_text": "Describe a mistake, how you responded, and what you learned. Compare alternative approaches and explain what you would change next time.",
+    "target_skill": "structure",
+    "difficulty": 5,
+    "category": "behavioural"
+  },
+  {
+    "id": "07decision-1",
+    "question_text": "Explain a decision where you balanced two competing requirements. Use a short, simple example.",
+    "target_skill": "relevance",
+    "difficulty": 1,
+    "category": "technical"
+  },
+  {
+    "id": "07decision-2",
+    "question_text": "Explain a decision where you balanced two competing requirements.",
+    "target_skill": "relevance",
+    "difficulty": 2,
+    "category": "technical"
+  },
+  {
+    "id": "07decision-3",
+    "question_text": "Explain a decision where you balanced two competing requirements. Explain the reasoning behind your choices.",
+    "target_skill": "relevance",
+    "difficulty": 3,
+    "category": "technical"
+  },
+  {
+    "id": "07decision-4",
+    "question_text": "Explain a decision where you balanced two competing requirements. Include constraints, alternatives, and measurable outcomes.",
+    "target_skill": "relevance",
+    "difficulty": 4,
+    "category": "technical"
+  },
+  {
+    "id": "07decision-5",
+    "question_text": "Explain a decision where you balanced two competing requirements. Compare alternative approaches and explain what you would change next time.",
+    "target_skill": "relevance",
+    "difficulty": 5,
+    "category": "technical"
+  },
+  {
+    "id": "08team-1",
+    "question_text": "How did you communicate a difficult change to a team? Use a short, simple example.",
+    "target_skill": "delivery",
+    "difficulty": 1,
+    "category": "behavioural"
+  },
+  {
+    "id": "08team-2",
+    "question_text": "How did you communicate a difficult change to a team?",
+    "target_skill": "delivery",
+    "difficulty": 2,
+    "category": "behavioural"
+  },
+  {
+    "id": "08team-3",
+    "question_text": "How did you communicate a difficult change to a team? Explain the reasoning behind your choices.",
+    "target_skill": "delivery",
+    "difficulty": 3,
+    "category": "behavioural"
+  },
+  {
+    "id": "08team-4",
+    "question_text": "How did you communicate a difficult change to a team? Include constraints, alternatives, and measurable outcomes.",
+    "target_skill": "delivery",
+    "difficulty": 4,
+    "category": "behavioural"
+  },
+  {
+    "id": "08team-5",
+    "question_text": "How did you communicate a difficult change to a team? Compare alternative approaches and explain what you would change next time.",
+    "target_skill": "delivery",
+    "difficulty": 5,
+    "category": "behavioural"
+  },
+  {
+    "id": "09growth-1",
+    "question_text": "Describe a skill you are learning and how you practise it. Use a short, simple example.",
+    "target_skill": "fluency",
+    "difficulty": 1,
+    "category": "motivation"
+  },
+  {
+    "id": "09growth-2",
+    "question_text": "Describe a skill you are learning and how you practise it.",
+    "target_skill": "fluency",
+    "difficulty": 2,
+    "category": "motivation"
+  },
+  {
+    "id": "09growth-3",
+    "question_text": "Describe a skill you are learning and how you practise it. Explain the reasoning behind your choices.",
+    "target_skill": "fluency",
+    "difficulty": 3,
+    "category": "motivation"
+  },
+  {
+    "id": "09growth-4",
+    "question_text": "Describe a skill you are learning and how you practise it. Include constraints, alternatives, and measurable outcomes.",
+    "target_skill": "fluency",
+    "difficulty": 4,
+    "category": "motivation"
+  },
+  {
+    "id": "09growth-5",
+    "question_text": "Describe a skill you are learning and how you practise it. Compare alternative approaches and explain what you would change next time.",
+    "target_skill": "fluency",
+    "difficulty": 5,
+    "category": "motivation"
+  },
+  {
+    "id": "10customer-1",
+    "question_text": "Explain how your proposed solution benefits a specific user. Use a short, simple example.",
+    "target_skill": "relevance",
+    "difficulty": 1,
+    "category": "pitch"
+  },
+  {
+    "id": "10customer-2",
+    "question_text": "Explain how your proposed solution benefits a specific user.",
+    "target_skill": "relevance",
+    "difficulty": 2,
+    "category": "pitch"
+  },
+  {
+    "id": "10customer-3",
+    "question_text": "Explain how your proposed solution benefits a specific user. Explain the reasoning behind your choices.",
+    "target_skill": "relevance",
+    "difficulty": 3,
+    "category": "pitch"
+  },
+  {
+    "id": "10customer-4",
+    "question_text": "Explain how your proposed solution benefits a specific user. Include constraints, alternatives, and measurable outcomes.",
+    "target_skill": "relevance",
+    "difficulty": 4,
+    "category": "pitch"
+  },
+  {
+    "id": "10customer-5",
+    "question_text": "Explain how your proposed solution benefits a specific user. Compare alternative approaches and explain what you would change next time.",
+    "target_skill": "relevance",
+    "difficulty": 5,
+    "category": "pitch"
+  },
+  {
+    "id": "11feedback-1",
+    "question_text": "Describe feedback you received and a concrete change you made. Use a short, simple example.",
+    "target_skill": "structure",
+    "difficulty": 1,
+    "category": "behavioural"
+  },
+  {
+    "id": "11feedback-2",
+    "question_text": "Describe feedback you received and a concrete change you made.",
+    "target_skill": "structure",
+    "difficulty": 2,
+    "category": "behavioural"
+  },
+  {
+    "id": "11feedback-3",
+    "question_text": "Describe feedback you received and a concrete change you made. Explain the reasoning behind your choices.",
+    "target_skill": "structure",
+    "difficulty": 3,
+    "category": "behavioural"
+  },
+  {
+    "id": "11feedback-4",
+    "question_text": "Describe feedback you received and a concrete change you made. Include constraints, alternatives, and measurable outcomes.",
+    "target_skill": "structure",
+    "difficulty": 4,
+    "category": "behavioural"
+  },
+  {
+    "id": "11feedback-5",
+    "question_text": "Describe feedback you received and a concrete change you made. Compare alternative approaches and explain what you would change next time.",
+    "target_skill": "structure",
+    "difficulty": 5,
+    "category": "behavioural"
+  }
+]

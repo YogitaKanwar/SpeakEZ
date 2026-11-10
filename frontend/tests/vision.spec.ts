@@ -8,7 +8,7 @@ test("real MediaPipe runtime initializes with local preview; camera can be revok
   await page.getByRole("button", { name: "Start selected session" }).click();
   await expect(page.getByLabel("Local camera preview")).toBeVisible();
   await expect(page.getByText("Look at the camera and sit upright for 3 seconds to calibrate.", { exact: true })).toBeVisible({ timeout: 30000 });
-  expect(requests.filter((url) => !url.endsWith("/sessions"))).toEqual([]);
+  expect(requests.filter((url) => !url.endsWith("/sessions") && !url.endsWith("/interview/questions"))).toEqual([]);
   await page.getByRole("checkbox", { name: "Camera for this session", exact: true }).uncheck();
   await expect(page.getByLabel("Local camera preview")).toHaveCount(0);
 });

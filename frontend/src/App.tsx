@@ -4,6 +4,7 @@ import Practice, { modes } from "./Practice";
 import type { PracticeMode, ScoreResponse } from "./types";
 import { api, createSession, feedbackUrl, type Dashboard, type StoredSession } from "./api";
 import Capture from "./Capture";
+import Interview, { initialQuestion } from "./Interview";
 
 const button = "inline-flex items-center justify-center rounded-xl bg-accent px-5 py-3 font-semibold text-white hover:bg-teal-800";
 const card = "rounded-3xl border border-slate-200 bg-white p-6 shadow-card sm:p-8";
@@ -26,6 +27,7 @@ function Shell() {
   const pendingSession = useRef<Promise<{ id: string }> | null>(null);
   const [error, setError] = useState("");
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
+  const [question, setQuestion] = useState(initialQuestion);
   const [dark, setDark] = useState(() => {
     try { return localStorage.getItem("speakez-theme") === "dark"; } catch { return false; }
   });
@@ -75,7 +77,7 @@ function Shell() {
     }
     return () => { active = false; };
   }, [location.pathname, location.search, sessionId]);
-  const practiceProps = { mode, setMode, webcamEnabled, setWebcamEnabled, result, setResult, fromRecording, setFromRecording, sessionId };
+  const practiceProps = { mode, setMode, webcamEnabled, setWebcamEnabled, result, setResult, fromRecording, setFromRecording, sessionId, question };
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
@@ -126,6 +128,7 @@ function Shell() {
             </section>
           } />
           <Route path="/session" element={<>
+            <Interview key={sessionKey} mode={mode} onQuestion={setQuestion} result={result} />
             <p className="mb-5 text-sm text-slate-600">Current mode: {modes.find((item) => item.id === mode)?.name} · Camera {webcamEnabled ? "on (local browser estimates)" : "off"}. Leaving this page discards unsubmitted browser audio.</p>
             <Practice key={sessionKey} view="session" {...practiceProps} />
             <div className="mt-6 flex flex-wrap gap-4">{result && <Link className={button} to={feedbackUrl(result)}>Open Feedback</Link>}
