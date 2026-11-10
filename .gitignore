@@ -48,3 +48,15 @@ test-results/
 playwright-report/
 *.log
 *.tsbuildinfo
+
+# Downloaded inference models and runtime caches (source adapters remain tracked)
+models/
+model_cache/
+.cache/
+*.onnx
+*.pt
+*.pth
+*.safetensors
+*.gguf
+*.tflite
+*.task
