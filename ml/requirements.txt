@@ -1,0 +1,20 @@
+# Install the desired PyTorch wheel first (see README.md), then install this file.
+torch
+faster-whisper
+silero-vad
+librosa
+praat-parselmouth
+numpy
+pandas
+scikit-learn
+xgboost
+shap
+joblib
+sentence-transformers
+spacy
+matplotlib
+pytest
+psutil
+pyarrow
+tqdm
+transformers
