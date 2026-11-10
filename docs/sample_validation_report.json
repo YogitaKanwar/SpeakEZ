@@ -1,0 +1,135 @@
+{
+  "source_file": "sample_audio_output.utf16.json",
+  "sha256": "f17989d230016e26c038024609f0dd548489f15d050746df05a99c8fcee6019c",
+  "encoding": "UTF-16 LE",
+  "issues": [
+    {
+      "code": "duration_unavailable",
+      "severity": "error",
+      "path": "duration_sec",
+      "message": "Recording duration is absent; event bounds cannot be verified."
+    },
+    {
+      "code": "invalid_interval",
+      "severity": "error",
+      "path": "speech.words.5",
+      "message": "End 4.14 must be after start 4.14."
+    },
+    {
+      "code": "invalid_interval",
+      "severity": "error",
+      "path": "speech.words.36",
+      "message": "End 30.42 must be after start 30.42."
+    },
+    {
+      "code": "invalid_interval",
+      "severity": "error",
+      "path": "speech.words.45",
+      "message": "End 39.9 must be after start 39.9."
+    },
+    {
+      "code": "short_pause",
+      "severity": "error",
+      "path": "speech.pause_events.0",
+      "message": "Frozen contract requires pauses strictly longer than 0.7 seconds."
+    },
+    {
+      "code": "pause_word_overlap",
+      "severity": "error",
+      "path": "speech.pause_events.0",
+      "message": "Pause overlaps word indices [3, 4]."
+    },
+    {
+      "code": "pause_word_overlap",
+      "severity": "error",
+      "path": "speech.pause_events.1",
+      "message": "Pause overlaps word indices [6, 7, 8, 9]."
+    },
+    {
+      "code": "pause_word_overlap",
+      "severity": "error",
+      "path": "speech.pause_events.2",
+      "message": "Pause overlaps word indices [33]."
+    },
+    {
+      "code": "short_pause",
+      "severity": "error",
+      "path": "speech.pause_events.3",
+      "message": "Frozen contract requires pauses strictly longer than 0.7 seconds."
+    },
+    {
+      "code": "pause_word_overlap",
+      "severity": "error",
+      "path": "speech.pause_events.3",
+      "message": "Pause overlaps word indices [34]."
+    },
+    {
+      "code": "pause_word_overlap",
+      "severity": "error",
+      "path": "speech.pause_events.5",
+      "message": "Pause overlaps word indices [43]."
+    },
+    {
+      "code": "contextual_filler",
+      "severity": "warning",
+      "path": "speech.filler_events.0",
+      "message": "'actually' can carry meaning; review audio/context before calling it a filler."
+    },
+    {
+      "code": "repetition_inconsistent",
+      "severity": "warning",
+      "path": "audio_features.repetition_rate",
+      "message": "Adjacent repeated phrase exists with rate 0; confirm the content-word definition and preprocessing."
+    },
+    {
+      "code": "unclassified_time",
+      "severity": "warning",
+      "path": "audio_features",
+      "message": "Speech and pause ratios leave time unclassified; confirm VAD definitions."
+    },
+    {
+      "code": "low_pitch_review",
+      "severity": "warning",
+      "path": "audio_features.pitch_mean",
+      "message": "Pitch below 60 Hz needs units/voicing review; value was retained."
+    },
+    {
+      "code": "unavailable_field",
+      "severity": "error",
+      "path": "scores",
+      "message": "Not supplied; no substitute value was generated."
+    },
+    {
+      "code": "unavailable_field",
+      "severity": "error",
+      "path": "webcam",
+      "message": "Not supplied; no substitute value was generated."
+    },
+    {
+      "code": "unavailable_field",
+      "severity": "error",
+      "path": "explanations",
+      "message": "Not supplied; no substitute value was generated."
+    },
+    {
+      "code": "unavailable_field",
+      "severity": "error",
+      "path": "adaptive",
+      "message": "Not supplied; no substitute value was generated."
+    },
+    {
+      "code": "fixture_only",
+      "severity": "warning",
+      "path": "simulated",
+      "message": "Loaded JSON is sample data, not executable inference."
+    }
+  ],
+  "unavailable": [
+    "duration_sec",
+    "scores",
+    "webcam",
+    "explanations",
+    "adaptive"
+  ],
+  "contract_response_available": false
+}

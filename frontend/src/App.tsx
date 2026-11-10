@@ -1,237 +1,135 @@
-import { lazy, Suspense, useState } from "react";
-import type { PracticeMode } from "./types";
-import type { ScoreResponse } from "./types";
-import AudioRecorder from "./AudioRecorder";
+import { useEffect, useState } from "react";
+import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import Practice, { modes } from "./Practice";
+import type { PracticeMode, ScoreResponse } from "./types";
 
-const ScoreChart = lazy(() => import("./ScoreChart"));
+const button = "inline-flex items-center justify-center rounded-xl bg-accent px-5 py-3 font-semibold text-white hover:bg-teal-800";
+const card = "rounded-3xl border border-slate-200 bg-white p-6 shadow-card sm:p-8";
+const navigation = [["/", "Home"], ["/modes", "Mode Select"], ["/session", "Session"],
+  ["/feedback", "Feedback"], ["/resume", "Resume"], ["/dashboard", "Dashboard"], ["/privacy", "Privacy"]];
 
-const modes: { id: PracticeMode; name: string; detail: string }[] = [
-  { id: "drill_5", name: "Daily Drill", detail: "5 min · one question" },
-  { id: "focus_15", name: "Focus", detail: "15 min · three questions" },
-  { id: "full_30", name: "Full Mock", detail: "30 min · six questions" },
-];
-
-const scoreNames: Record<string, string> = {
-  fluency: "Fluency",
-  prosody: "Prosody",
-  disfluency: "Disfluency",
-  relevance: "Relevance",
-  structure: "Structure",
-  delivery_overall: "Overall delivery",
-};
-
-export default function App() {
+function Shell() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [mode, setMode] = useState<PracticeMode>("drill_5");
   const [webcamEnabled, setWebcamEnabled] = useState(false);
-  const [result, setResult] = useState<ScoreResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [recorderBusy, setRecorderBusy] = useState(false);
+  const [draftCamera, setDraftCamera] = useState(false);
+  const [sessionKey, setSessionKey] = useState(0);
+  const [result, setResultState] = useState<ScoreResponse | null>(null);
   const [fromRecording, setFromRecording] = useState(false);
+  const [history, setHistory] = useState<ScoreResponse[]>([]);
+  const [resume, setResume] = useState("");
+  const [job, setJob] = useState("");
+  const [dark, setDark] = useState(() => {
+    try { return localStorage.getItem("speakez-theme") === "dark"; } catch { return false; }
+  });
 
-  async function runSample() {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await fetch("/api/score", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mode,
-          webcam_enabled: webcamEnabled,
-        }),
-      });
-      if (!response.ok) {
-        throw new Error(`Scoring request failed (${response.status}): ${await response.text()}`);
-      }
-      setResult((await response.json()) as ScoreResponse);
-      setFromRecording(false);
-    } catch (requestError) {
-      setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "The scoring request failed for an unknown reason.",
-      );
-    } finally {
-      setLoading(false);
-    }
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+    try { localStorage.setItem("speakez-theme", dark ? "dark" : "light"); } catch { /* Optional preference. */ }
+  }, [dark]);
+  useEffect(() => { window.scrollTo(0, 0); document.title = `${navigation.find(([path]) => path === location.pathname)?.[1] ?? "Page not found"} · SpeakEZ`; }, [location.pathname]);
+
+  function setResult(value: ScoreResponse) {
+    setResultState(value);
+    setHistory((previous) => [value, ...previous].slice(0, 20));
   }
-
-  const chartData = result
-    ? Object.entries(result.scores)
-        .filter((entry): entry is [string, number] => entry[0] in scoreNames && entry[1] !== null)
-        .map(([key, value]) => ({ name: scoreNames[key], score: value }))
-    : [];
+  function start(selected: PracticeMode, camera = false) {
+    setMode(selected);
+    setWebcamEnabled(camera);
+    setDraftCamera(false);
+    setResultState(null);
+    setFromRecording(false);
+    setSessionKey((key) => key + 1);
+    navigate("/session");
+  }
+  const practiceProps = { mode, setMode, webcamEnabled, setWebcamEnabled, result, setResult, fromRecording, setFromRecording };
 
   return (
-    <main className="min-h-screen bg-canvas text-ink">
-      <header className="border-b border-slate-200/80 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
-          <a className="flex items-center gap-3 font-bold tracking-tight" href="/">
-            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-accent text-lg text-white">
-              S
-            </span>
-            <span className="text-xl">SpeakEZ</span>
-          </a>
-          <span className="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">
-            Simulated coaching · real audio recording
-          </span>
+    <div className="min-h-screen bg-canvas text-ink">
+      <a href="#main-content" className="skip-link">Skip to content</a>
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto max-w-6xl px-5 py-5 sm:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Link to="/" className="flex items-center gap-3 text-xl font-bold"><span className="grid h-10 w-10 place-items-center rounded-2xl bg-accent text-white">S</span>SpeakEZ</Link>
+            <button type="button" className="rounded-xl border border-slate-200 px-4 py-2" aria-pressed={dark} onClick={() => setDark(!dark)}>{dark ? "Light mode" : "Dark mode"}</button>
+          </div>
+          <nav aria-label="Main navigation" className="mt-4 flex flex-wrap gap-2">
+            {navigation.map(([path, label]) => <NavLink key={path} to={path} end={path === "/"}
+              className={({ isActive }) => `rounded-xl px-3 py-2 text-sm font-semibold ${isActive ? "bg-accent text-white" : "text-slate-600 hover:bg-teal-50"}`}>{label}</NavLink>)}
+          </nav>
         </div>
       </header>
-
-      <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
-        <section className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-          <div>
-            <p className="mb-4 text-sm font-bold uppercase tracking-[0.18em] text-accent">
-              Practice with purpose
-            </p>
-            <h1 className="max-w-xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-              Make your next answer your best one.
-            </h1>
-            <p className="mt-5 max-w-xl text-lg leading-8 text-slate-600">
-              Get a clear view of your delivery, evidence from your answer, and a
-              practical next step.
-            </p>
-
-            <div className="mt-8 grid gap-3 sm:grid-cols-3">
-              {modes.map((item) => (
-                <button
-                  aria-pressed={mode === item.id}
-                  disabled={recorderBusy || loading}
-                  className={`rounded-2xl border p-4 text-left transition ${
-                    mode === item.id
-                      ? "border-accent bg-white shadow-card ring-1 ring-accent"
-                      : "border-slate-200 bg-white/70 hover:border-slate-300"
-                  }`}
-                  key={item.id}
-                  onClick={() => setMode(item.id)}
-                  type="button"
-                >
-                  <span className="block font-semibold">{item.name}</span>
-                  <span className="mt-1 block text-xs text-slate-500">{item.detail}</span>
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center gap-4">
-              <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
-                <input
-                  checked={webcamEnabled}
-                  disabled={recorderBusy || loading}
-                  className="h-4 w-4 accent-accent"
-                  onChange={(event) => setWebcamEnabled(event.target.checked)}
-                  type="checkbox"
-                />
-                Include simulated webcam aggregates
-              </label>
-              <button
-                className="rounded-xl bg-accent px-5 py-3 font-semibold text-white shadow-card transition hover:bg-violet-700 disabled:cursor-wait disabled:opacity-60"
-                disabled={loading || recorderBusy}
-                onClick={runSample}
-                type="button"
-              >
-                {loading ? "Scoring sample…" : "Try a sample answer"}
-              </button>
-            </div>
-            {error && (
-              <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
-                {error}
-              </p>
-            )}
-            <AudioRecorder mode={mode} webcamEnabled={webcamEnabled} disabled={loading}
-              onBusyChange={setRecorderBusy}
-              onResult={(response) => { setResult(response); setFromRecording(true); }} />
-          </div>
-
-          <aside className="rounded-3xl bg-white p-6 shadow-card sm:p-8">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-semibold text-slate-500">Your practice loop</p>
-                <h2 className="mt-1 text-xl font-bold">Small steps. Stronger stories.</h2>
+      <main id="main-content" className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-12">
+        <Routes>
+          <Route path="/" element={
+            <section className={`${card} max-w-4xl`}>
+              <p className="text-sm font-bold uppercase tracking-widest text-accent">Practice with purpose</p>
+              <h1 className="mt-4 text-4xl font-bold leading-tight sm:text-5xl">Make your next answer your best one.</h1>
+              <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">Practise out loud, replay your answer, and explore clear feedback. Recording is real; coaching scores are currently simulated.</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <button type="button" className={button} onClick={() => start("drill_5")}>5-minute Daily Drill</button>
+                <Link to="/modes" className="rounded-xl border border-accent px-5 py-3 font-semibold text-accent" onClick={() => setDraftCamera(false)}>Start Practice</Link>
               </div>
-              <div className="grid h-12 w-12 place-items-center rounded-2xl bg-violet-50 text-2xl">
-                ↗
+              <p className="mt-5 text-sm text-slate-600">Microphone access is requested only when you press Start recording. Camera is off by default for every new session.</p>
+            </section>
+          } />
+          <Route path="/modes" element={
+            <section className={card}>
+              <h1 className="text-3xl font-bold">Choose your practice mode</h1>
+              <div className="mt-6 grid gap-4 md:grid-cols-3">
+                {modes.map((item) => <button type="button" key={item.id} aria-pressed={mode === item.id}
+                  className={`rounded-2xl border p-5 text-left ${mode === item.id ? "border-accent ring-1 ring-accent" : "border-slate-200"}`} onClick={() => setMode(item.id)}>
+                  <span className="block text-lg font-bold">{item.name}</span><span className="mt-2 block text-sm text-slate-600">{item.detail}{item.id === "full_30" ? " with follow-ups" : item.id === "drill_5" ? " · targeted practice" : ""}</span>
+                </button>)}
               </div>
-            </div>
-            <div className="mt-8 space-y-5">
-              {[
-                ["01", "Answer a focused question", "Practice out loud, at your pace."],
-                ["02", "See evidence, not guesswork", "Connect feedback to moments in your answer."],
-                ["03", "Build the skill that matters", "Get a useful next practice recommendation."],
-              ].map(([number, title, detail]) => (
-                <div className="flex gap-4" key={number}>
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-violet-50 text-xs font-bold text-accent">
-                    {number}
-                  </span>
-                  <div>
-                    <h3 className="font-semibold">{title}</h3>
-                    <p className="mt-1 text-sm leading-6 text-slate-500">{detail}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </aside>
-        </section>
-
-        {result && (
-          <section className="mt-12 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-            <article className="rounded-3xl bg-white p-6 shadow-card sm:p-8">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-slate-500">{fromRecording ? "Recording received · simulated feedback" : "Sample answer feedback"}</p>
-                  <h2 className="mt-1 text-2xl font-bold">Delivery scores</h2>
-                </div>
-                <span className="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">
-                  Simulated · not an ML result
-                </span>
+              <div className="mt-6 rounded-2xl border border-slate-200 p-5" aria-labelledby="camera-consent">
+                <h2 id="camera-consent" className="font-bold">Camera consent for this session</h2>
+                <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">Video is processed only in your browser and is never uploaded. Only summary numbers may be sent for feedback. You can turn the camera option off at any time. Your choice is held in app memory for the current session only. This build uses simulated camera metrics and does not open your webcam.</p>
+                <label className="mt-4 flex items-center gap-3"><input type="checkbox" checked={draftCamera} onChange={(event) => setDraftCamera(event.target.checked)} />Enable camera for this session</label>
               </div>
-              <div className="mt-6 h-72 w-full" role="img" aria-label="Bar chart showing simulated communication scores">
-                <Suspense fallback={<p className="pt-24 text-center text-sm text-slate-500">Loading score chart…</p>}>
-                  <ScoreChart data={chartData} />
-                </Suspense>
-              </div>
-              <h3 className="mt-5 font-semibold">Simulated sample transcript</h3>
-              {fromRecording && <p className="mt-2 text-sm text-amber-800">Your recording was validated and deleted. This sample transcript and these scores are mock output, not analysis of your recording.</p>}
-              <p className="mt-2 leading-7 text-slate-600">{result.transcript}</p>
-              <div className="mt-6 space-y-3">
-                {result.explanations.map((item, index) => (
-                  <div className="rounded-2xl bg-canvas p-4" key={`${item.feature}-${index}`}>
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="font-semibold capitalize">{item.feature.replace(/_/g, " ")}</span>
-                      <span className="text-xs font-medium text-slate-500">
-                        {item.timestamp === null ? "No timestamp" : `${item.timestamp.toFixed(1)}s`}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-sm leading-6 text-slate-600">{item.text}</p>
-                  </div>
-                ))}
-              </div>
-            </article>
-
-            <aside className="rounded-3xl bg-white p-6 shadow-card sm:p-8">
-              <p className="text-sm font-semibold text-slate-500">Keep building</p>
-              <h2 className="mt-1 text-2xl font-bold">Your next practice</h2>
-              <p className="mt-3 text-slate-600">
-                Focus on <span className="font-semibold text-ink">{result.adaptive.next_skill.replace(/_/g, " ")}</span>
-                {" "}at difficulty {result.adaptive.next_difficulty}.
-              </p>
-              <div className="mt-6 rounded-2xl bg-violet-50 p-5">
-                <p className="text-sm font-semibold text-accent">Recommended question</p>
-                <p className="mt-2 font-medium capitalize text-ink">
-                  {result.adaptive.next_question_type.replace(/_/g, " ")}
-                </p>
-              </div>
-              <p className="mt-6 text-sm leading-6 text-slate-500">
-                Webcam metrics: {result.webcam.enabled ? "on (simulated aggregates)" : "off"}
-              </p>
-              <p className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-900">
-                This B1 sample is deterministic mock data. No trained speech or webcam
-                models are used, and no video is uploaded.
-              </p>
-            </aside>
-          </section>
-        )}
-      </div>
-    </main>
+              <div className="mt-6 flex flex-wrap gap-3"><button type="button" className={button} onClick={() => start(mode, draftCamera)}>Start selected session</button><Link to="/resume" className="rounded-xl border border-accent px-5 py-3 font-semibold text-accent">Resume Interview</Link></div>
+              <p className="mt-5 text-sm text-slate-600">Full multi-question interviews and follow-ups are not connected yet. This preview records one standard question at a time.</p>
+            </section>
+          } />
+          <Route path="/session" element={<>
+            <p className="mb-5 text-sm text-slate-600">Current mode: {modes.find((item) => item.id === mode)?.name} · Camera {webcamEnabled ? "on (simulated)" : "off"}. Leaving this page discards unsubmitted browser audio.</p>
+            <Practice key={sessionKey} view="session" {...practiceProps} />
+            <div className="mt-6 flex flex-wrap gap-4">{result && <Link className={button} to="/feedback">Open Feedback</Link>}
+              <button type="button" className="rounded-xl border border-slate-200 px-5 py-3" onClick={() => { setWebcamEnabled(false); setDraftCamera(false); setSessionKey((key) => key + 1); navigate("/modes"); }}>End session</button></div>
+          </>} />
+          <Route path="/feedback" element={<>
+            <h1 className="text-3xl font-bold">Feedback</h1>
+            {result ? <><Practice view="feedback" {...practiceProps} /><Link className={`${button} mt-6`} to="/session">Return to Session</Link></> :
+              <div className={`${card} mt-6`}><p>No feedback yet. Record an answer or try a clearly labelled mock sample.</p><Link className={`${button} mt-5`} to="/session">Go to Session</Link></div>}
+          </>} />
+          <Route path="/resume" element={<section className={card}>
+            <h1 className="text-3xl font-bold">Resume Interview</h1>
+            <p className="mt-3 text-slate-600">Resume matching and tailored questions are not connected yet. Draft text stays in this tab's memory and is never submitted. You can preview a standard practice session below.</p>
+            <label className="mt-6 block font-semibold">Resume text<textarea className="mt-2 block min-h-40 w-full rounded-xl border border-slate-200 bg-canvas p-3 font-normal" value={resume} onChange={(event) => setResume(event.target.value)} /></label>
+            <label className="mt-5 block font-semibold">Job description<textarea className="mt-2 block min-h-32 w-full rounded-xl border border-slate-200 bg-canvas p-3 font-normal" value={job} onChange={(event) => setJob(event.target.value)} /></label>
+            <button className={`${button} mt-6`} type="button" onClick={() => start("focus_15")}>Preview standard practice session</button>
+          </section>} />
+          <Route path="/dashboard" element={<section className={card}>
+            <h1 className="text-3xl font-bold">Dashboard</h1>
+            <p className="mt-3 text-slate-600">This tab's demo results only. Saved history and progress trends are not available yet.</p>
+            {history.length ? <><p className="mt-6 text-xl font-semibold">{history.length} feedback result{history.length === 1 ? "" : "s"}</p><ul className="mt-4 space-y-3">{history.map((item, index) => <li key={`${item.answer_id}-${index}`} className="rounded-xl border border-slate-200 p-4"><button type="button" className="text-left font-semibold text-accent" onClick={() => { setResultState(item); setFromRecording(item.flags.includes("audio_analysis_unavailable")); navigate("/feedback"); }}>{item.mode.replace(/_/g, " ")} · {item.scores.delivery_overall} simulated delivery · Camera {item.webcam.enabled ? "on (simulated)" : "off"}</button></li>)}</ul></> : <p className="mt-6">No results in this tab yet. Start a practice session to see feedback here.</p>}
+            <button type="button" className={`${button} mt-6`} onClick={() => start("drill_5")}>Start Drill</button>
+          </section>} />
+          <Route path="/privacy" element={<section className={`${card} space-y-5`}>
+            <h1 className="text-3xl font-bold">Privacy</h1>
+            <p>Audio is captured only after microphone permission and Start recording. It leaves the browser only when you submit. The backend converts it locally and deletes the uploaded and converted files after processing, including on errors.</p>
+            <p>Video never leaves the browser. Camera consent is optional and applies to the current session only; turn it off at any time in Session. Webcam metrics are currently simulated, so this build does not request camera permission or capture video. Later camera processing may send summary numbers only.</p>
+            <p>Scores and audio features are simulated. Newly recorded audio has no transcript because transcription is not connected yet.</p>
+            <p>Feedback history and resume drafts live in this tab's memory and clear on reload. Only your light/dark preference is saved locally. No database or external ML service is connected in this build.</p>
+            <button type="button" className="rounded-xl border border-accent px-5 py-3 font-semibold text-accent" onClick={() => { setHistory([]); setResultState(null); setResume(""); setJob(""); setWebcamEnabled(false); setDraftCamera(false); setSessionKey((key) => key + 1); }}>Clear this tab's practice data</button>
+          </section>} />
+          <Route path="*" element={<section className={card}><h1 className="text-3xl font-bold">Page not found</h1><Link className={`${button} mt-6`} to="/">Return Home</Link></section>} />
+        </Routes>
+      </main>
+      <footer className="mx-auto max-w-6xl px-5 pb-8 text-sm text-slate-600 sm:px-8">SpeakEZ · Real recording, simulated coaching · <Link to="/privacy" className="underline">Privacy details</Link></footer>
+    </div>
   );
 }
+
+export default function App() { return <BrowserRouter><Shell /></BrowserRouter>; }

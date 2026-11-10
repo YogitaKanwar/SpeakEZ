@@ -1,4 +1,4 @@
-"""Bounded, ephemeral audio ingestion. Scoring remains the B1 mock."""
+"""Bounded, ephemeral audio ingestion for mock scoring or a real processor boundary."""
 
 import os
 import shutil
@@ -6,6 +6,8 @@ import subprocess
 import tempfile
 import wave
 from pathlib import Path
+from collections.abc import Callable
+from typing import TypeVar
 
 import imageio_ffmpeg
 from fastapi import HTTPException, UploadFile
@@ -65,8 +67,11 @@ def ffmpeg_executable() -> str:
     return os.getenv("FFMPEG_BINARY") or shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
 
 
-def validate_audio(upload: UploadFile) -> None:
-    """Decode to PCM WAV and validate real duration; remove both files on every exit."""
+T = TypeVar("T")
+
+
+def validate_audio(upload: UploadFile, process: Callable[[Path, float], T] | None = None) -> T | None:
+    """Decode/validate WAV; run a callback while files exist, then delete on every exit."""
     try:
         media_type = (upload.content_type or "").split(";", 1)[0].strip().lower()
         if media_type not in ALLOWED_TYPES:
@@ -104,5 +109,7 @@ def validate_audio(upload: UploadFile) -> None:
                 raise HTTPException(422, "The file does not contain valid audio.") from exc
             if not MIN_DURATION_SEC <= duration <= MAX_DURATION_SEC:
                 raise HTTPException(422, "Record between 1 and 180 seconds of audio.")
+            if process is not None:
+                return process(converted, duration)
     finally:
         upload.file.close()

@@ -7,6 +7,8 @@ from pydantic import ValidationError
 from audio import AudioBodyLimit, validate_audio
 from config import DEVICE, ML_MODE
 from mock_ml import score_answer
+from mock_ml import score_recording
+from ml_service import process_recording
 from schemas import ScoreRequest, ScoreResponse
 
 app = FastAPI(
@@ -32,17 +34,20 @@ app.add_middleware(
 
 
 @app.get("/health")
-def health() -> dict[str, str | float]:
+def health() -> dict[str, object]:
     return {
         "status": "ok",
         "ml_mode": ML_MODE,
         "device": DEVICE,
-        "model_load_time_ms": 0.0,
+        "model_load_time_ms": 0.0 if ML_MODE == "mock" else None,
+        "inference_status": "simulated" if ML_MODE == "mock" else "requires_member_a_and_contract_provenance_update",
     }
 
 
 @app.post("/api/score", response_model=ScoreResponse)
 def score(request: ScoreRequest) -> ScoreResponse:
+    if ML_MODE == "real":
+        raise HTTPException(409, "Real mode requires a recording. Use /api/audio/score; sample JSON is not inference.")
     return score_answer(request)
 
 
@@ -56,5 +61,9 @@ def score_audio(
     except ValidationError as exc:
         audio.file.close()
         raise HTTPException(422, "Invalid recording metadata; use the ScoreRequest schema.") from exc
-    validate_audio(audio)
-    return score_answer(request)
+    def process(path, duration):
+        if ML_MODE == "real":
+            return process_recording(path, duration, request)
+        return score_recording(request, duration)
+
+    return validate_audio(audio, process)

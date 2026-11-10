@@ -69,6 +69,10 @@ def test_real_conversion_metadata_contract_and_cleanup(client, monkeypatch, temp
     assert result["webcam"]["enabled"] is False
     assert result["scores"]["eye_contact"] is None
     assert result["scores"]["posture"] is None
+    assert result["transcript"] == ""
+    assert result["words"] == result["pause_events"] == result["filler_events"] == []
+    assert result["duration_sec"] == 1.25
+    assert "audio_analysis_unavailable" in result["flags"]
     assert result.keys() == client.post("/api/score", json={}).json().keys()
     assert observed == [(16000, 1, 2, 20000)]
     assert list(temp_audio.iterdir()) == []

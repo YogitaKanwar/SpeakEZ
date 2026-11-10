@@ -10,7 +10,7 @@ Raw webcam video is not part of the API contract. When camera practice is enable
 - Node.js 20 or newer and npm
 - Python 3.11 or newer (`python` must resolve to that interpreter)
 
-The project defaults to `ML_MODE=mock` and `DEVICE=cpu`. B1 adds no GPU, paid, or real-model dependencies.
+The project defaults to `ML_MODE=mock`, `DEVICE=cpu` and `COMPUTE_TYPE=int8`. No GPU, paid service, or real-model dependencies are installed. Real mode has a prepared callable adapter and explicit blockers documented below.
 
 The backend reads `backend\.env` when present. Its checked-in example contains:
 
@@ -63,7 +63,7 @@ npm.cmd install
 npm.cmd run dev
 ```
 
-Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The Vite development server proxies `/api` and `/health` to the backend on port 8000. Start the backend first, then select a practice mode, optionally enable simulated webcam aggregates, and click **Try a sample answer**.
+Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The Vite development server proxies `/api` and `/health` to the backend on port 8000. Start the backend first. Use **Start Practice** to select a mode and consent to simulated camera aggregates for this session, or use the Home **5-minute Daily Drill** shortcut. Session provides both **Try a sample answer** and real audio recording.
 
 Build the frontend for production with:
 
@@ -94,7 +94,7 @@ The browser uses native `getUserMedia` and `MediaRecorder`, preferring Opus WebM
 - `audio`: WebM, Ogg, MP4, or WAV audio, at most 10 MiB and 1–180 decoded seconds.
 - `metadata`: a JSON string matching the existing `ScoreRequest` schema (`session_id`, `answer_id`, `mode`, `question_text`, `target_skill`, `difficulty`, `webcam_enabled`). The UI creates a session UUID and a fresh answer UUID per recording.
 
-The backend limits request bytes before multipart parsing (10 MiB plus 64 KiB for form overhead), checks MIME type and file size, and uses ffmpeg to decode to 16 kHz, mono, signed 16-bit PCM WAV. Duration is checked from the decoded WAV, independent of client metadata. Decoder execution has a 30-second timeout and a bounded output duration. Source and normalized files live in an isolated temporary directory and are deleted on both success and failure; recordings are never persisted by the app. Successful responses use the unchanged B1 `ScoreResponse`, including `simulated: true` and the fixed 32-second mock answer. The response duration and transcript describe that mock sample, not the uploaded audio. `POST /api/score` continues accepting JSON unchanged.
+The backend limits request bytes before multipart parsing (10 MiB plus 64 KiB for form overhead), checks MIME type and file size, and uses ffmpeg to decode to 16 kHz, mono, signed 16-bit PCM WAV. Duration is checked from the decoded WAV, independent of client metadata. Decoder execution has a 30-second timeout and a bounded output duration. Source and normalized files live in an isolated temporary directory and are deleted on both success and failure; recordings are never persisted by the app. Mock upload responses keep the unchanged B1 `ScoreResponse` shape and `simulated: true`, but use the actual decoded duration and an empty transcript/event list, with `audio_analysis_unavailable` and `scores_and_audio_features_simulated` flags. No canned transcript is assigned to a new recording. The score/feature numbers remain explicitly synthetic demo values. In mock mode, JSON `POST /api/score` continues returning the original B1 sample unchanged.
 
 Conversion uses `FFMPEG_BINARY` when set, then a system `ffmpeg`, then the binary bundled by `imageio-ffmpeg` in `requirements.txt`. No separate Windows ffmpeg installation is required. Errors return 413 for size, 415 for unsupported MIME type, 422 for missing/invalid metadata, corrupt audio or duration violations, and 503 if conversion is unavailable. No audio or transcript is sent to an external model service.
 
@@ -108,7 +108,13 @@ npx.cmd playwright install chromium
 npm.cmd run test:e2e
 ```
 
-Playwright starts both local servers; ports 8000 and 5173 must be free. Tests exercise native browser recording with Chromium's synthetic microphone device, a nonzero level meter, timer, stop, playback/replay, re-record, real multipart upload through ffmpeg, camera-off behavior, microphone denial, short recording rejection, upload retry, and the existing sample modes/webcam/chart. The synthetic device verifies the recording pipeline without capturing room audio; physical microphone quality and other browsers require manual checks. Backend tests separately exercise real WAV/WebM/Ogg/MP4 conversion, normalized format, metadata, request/file limits, decoded duration, converter failures, and temporary-file cleanup.
+Playwright starts both local servers; ports 8000 and 5173 must be free. Tests exercise native browser recording with Chromium's synthetic microphone device, a nonzero level meter, timer, stop, playback/replay, re-record, real multipart upload through ffmpeg, camera-off behavior, microphone denial, short recording rejection, upload retry, and the existing sample modes/webcam/chart. They also cover B2 navigation, browser history, camera-consent reset/revocation, responsive layouts at 375/768/1440 pixels, light/dark mode, empty states and tab-data clearing. The synthetic device verifies the recording pipeline without capturing room audio; physical microphone quality and other browsers require manual checks. Backend tests separately exercise real WAV/WebM/Ogg/MP4 conversion, normalized format, metadata, request/file limits, decoded duration, converter failures, temporary-file cleanup, UTF-16 fixture loading, strict ML handoff validation and the real-mode callable boundary.
+
+## B2 shell and ML handoff
+
+The seven routed pages are Home, Mode Select, Session, Feedback, Resume, Dashboard and Privacy. Camera consent is held in app memory only and resets on reload, session end and every newly started session. It can be revoked while recording, which also clears the pending upload's camera flag. Only the theme preference persists. Resume matching, database-backed dashboard trends and live camera inference are explicitly labelled as later work; B2 uses placeholders as specified by the playbook. See [B2 audit](docs/B2_AUDIT.md).
+
+The UTF-16 handoff is a test fixture, never an inference model or upload fallback. The typed adapter preserves source values and reports validation issues rather than fixing them. See [sample findings](docs/sample_validation_report.json) and [Member A integration boundary and blockers](docs/ML_HANDOFF.md). `ML_MODE=real` accepts a configurable CPU/int8 processing function and calls it with normalized WAV audio, but cannot return fabricated missing scores. The frozen `simulated: true` literal also requires a coordinated provenance update before any real inference response can truthfully satisfy it. Missing modules and incomplete/incompatible output fail explicitly with 503; JSON-only scoring in real mode returns 409. The frozen response schema remains unchanged.
 
 ## B1 mock response notes
 

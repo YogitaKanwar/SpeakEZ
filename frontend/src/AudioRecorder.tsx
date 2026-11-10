@@ -35,6 +35,11 @@ export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyCha
   if (!session.current) session.current = newId();
   const metadata = useRef({});
 
+  useEffect(() => {
+    // Revoking consent applies even to an answer that was already recorded.
+    if (!webcamEnabled) metadata.current = { ...metadata.current, webcam_enabled: false };
+  }, [webcamEnabled]);
+
   function release() {
     cancelAnimationFrame(frame.current);
     window.clearTimeout(limitTimer.current);
@@ -188,7 +193,8 @@ export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyCha
       const response = await fetch("/api/audio/score", { method: "POST", body, signal: controller.signal });
       if (!response.ok) {
         const message = await response.json().catch(() => null);
-        throw new Error(typeof message?.detail === "string" ? message.detail : `Upload failed (${response.status}).`);
+        throw new Error(typeof message?.detail === "string" ? message.detail :
+          typeof message?.detail?.message === "string" ? message.detail.message : `Upload failed (${response.status}).`);
       }
       const result = await response.json() as ScoreResponse;
       if (alive.current) { onResult(result); setPhase("submitted"); }
@@ -209,7 +215,7 @@ export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyCha
     <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5" aria-labelledby="record-heading">
       <h2 id="record-heading" className="text-lg font-bold">Record your answer</h2>
       <p className="mt-2 font-medium">{QUESTION}</p>
-      <p className="mt-2 text-sm text-slate-600">1–180 seconds · up to 10 MiB. Audio is deleted after processing. Scores and transcript remain simulated.</p>
+      <p className="mt-2 text-sm text-slate-600">1–180 seconds · up to 10 MiB. Audio is deleted after processing. Scores are simulated; transcription is unavailable.</p>
       <div className="mt-4 flex items-center gap-4">
         <span aria-label="Recording timer" className="font-mono">{Math.floor(seconds / 60).toString().padStart(2, "0")}:{Math.floor(seconds % 60).toString().padStart(2, "0")}</span>
         <meter aria-label="Microphone level" min={0} max={100} value={level} className="h-5 w-32" />

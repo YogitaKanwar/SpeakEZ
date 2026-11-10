@@ -12,7 +12,7 @@ async function record(page: Page, again = false) {
 test("native MediaRecorder, level, timer, replay, re-record, multipart upload, camera off", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/");
+  await page.goto("/session");
   await page.getByRole("button", { name: "Focus 15 min" }).click();
   await record(page);
   const playback = page.getByLabel("Recording playback");
@@ -38,6 +38,9 @@ test("native MediaRecorder, level, timer, replay, re-record, multipart upload, c
   expect(data.session_id).not.toBe("sample-session");
   expect(data.answer_id).not.toBe("sample-answer");
   expect(data.simulated).toBe(true);
+  expect(data.transcript).toBe("");
+  expect(data.words).toEqual([]);
+  expect(data.flags).toContain("audio_analysis_unavailable");
   expect(data.webcam.enabled).toBe(false);
   expect(data.scores.eye_contact).toBeNull();
   expect(data.scores.posture).toBeNull();
@@ -51,7 +54,7 @@ test("native MediaRecorder, level, timer, replay, re-record, multipart upload, c
 });
 
 test("B1 sample scoring still works for all modes and simulated webcam", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/session");
   for (const [label, mode] of [["Daily Drill 5 min", "drill_5"], ["Focus 15 min", "focus_15"], ["Full Mock 30 min", "full_30"]]) {
     await page.getByRole("button", { name: label }).click();
     const responsePromise = page.waitForResponse("**/api/score");
@@ -68,7 +71,7 @@ test("B1 sample scoring still works for all modes and simulated webcam", async (
 });
 
 test("too-short recording is rejected and can be retried", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/session");
   await page.getByRole("button", { name: "Start recording", exact: true }).click();
   await page.getByRole("button", { name: "Stop recording" }).click();
   await expect(page.getByRole("alert")).toContainText("Record at least 1 second");
@@ -76,7 +79,7 @@ test("too-short recording is rejected and can be retried", async ({ page }) => {
 });
 
 test("failed upload preserves playback and supports retry", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/session");
   await record(page);
   await page.route("**/api/audio/score", (route) => route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ detail: "Temporary converter failure" }) }));
   await page.getByRole("button", { name: "Submit recording", exact: true }).click();

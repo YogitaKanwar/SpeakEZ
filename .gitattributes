@@ -1,0 +1,2 @@
+# Preserve the supplied UTF-16 handoff fixture byte for byte across platforms.
+backend/tests/fixtures/*.utf16.json binary

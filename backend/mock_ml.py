@@ -199,3 +199,14 @@ def score_answer(request: ScoreRequest) -> ScoreResponse:
         },
         simulated=True,
     )
+
+
+def score_recording(request: ScoreRequest, duration_sec: float) -> ScoreResponse:
+    """Keep demo scoring available without attributing a canned transcript to audio."""
+    data = score_answer(request).model_dump()
+    data.update(duration_sec=duration_sec, transcript="", words=[], filler_events=[],
+                pause_events=[], explanations=[], flags=["audio_analysis_unavailable",
+                "scores_and_audio_features_simulated"])
+    if request.webcam_enabled:
+        data["webcam"].update(away_events=[], slouch_events=[])
+    return ScoreResponse.model_validate(data)

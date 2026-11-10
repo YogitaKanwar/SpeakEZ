@@ -20,7 +20,7 @@ export default function ScoreChart({ data }: ScoreChartProps) {
         <XAxis axisLine={false} dataKey="name" tick={{ fill: "#64748b", fontSize: 12 }} tickLine={false} />
         <YAxis axisLine={false} domain={[0, 100]} tick={{ fill: "#64748b", fontSize: 12 }} tickLine={false} />
         <Tooltip />
-        <Bar dataKey="score" fill="#6658e8" radius={[7, 7, 0, 0]} />
+        <Bar dataKey="score" fill="var(--chart-accent)" radius={[7, 7, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );

@@ -9,7 +9,7 @@ test("microphone denied gives an actionable error", async ({ page, context }) =>
   await cdp.send("Browser.setPermission", {
     permission: { name: "microphone" }, setting: "denied", origin: "http://127.0.0.1:5173",
   });
-  await page.goto("/");
+  await page.goto("/session");
   await page.getByRole("button", { name: "Start recording", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("Microphone permission was denied");
   await expect(page.getByRole("button", { name: "Start recording", exact: true })).toBeEnabled();
