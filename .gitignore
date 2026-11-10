@@ -8,10 +8,18 @@ venv/
 
 # Environment and local data
 .env
+.env.*
 !.env.example
+*.pem
+*.key
+credentials.json
+service-account*.json
 *.db
+*.db-*
 *.sqlite
+*.sqlite-*
 *.sqlite3
+*.sqlite3-*
 
 # Node / Vite
 node_modules/
@@ -26,6 +34,16 @@ Thumbs.db
 
 # Local recordings, automation artifacts, and tooling caches
 recordings/
+*.wav
+*.webm
+*.ogg
+*.opus
+*.mp3
+*.mp4
+*.m4a
+*.aac
+*.flac
+*.aiff
 test-results/
 playwright-report/
 *.log
