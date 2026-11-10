@@ -58,6 +58,15 @@ class SkillHistory(Base):
     created_at: Mapped[str] = mapped_column(default=now)
 
 
+class SavedResume(Base):
+    __tablename__ = "saved_resumes"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    resume_text: Mapped[str] = mapped_column(String)
+    job_text: Mapped[str] = mapped_column(String)
+    created_at: Mapped[str] = mapped_column(default=now)
+
+
 DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{Path(__file__).with_name('speakez.db').as_posix()}")
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False, "timeout": 15})
 

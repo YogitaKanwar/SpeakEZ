@@ -22,7 +22,7 @@ test("B2 all seven pages, browser history, mock feedback, dashboard and resume p
   await expect(page).toHaveURL(/\/dashboard$/);
   await nav.getByRole("link", { name: "Resume", exact: true }).click();
   await page.getByLabel("Resume text").fill("Demo resume draft");
-  await page.getByLabel("Job description").fill("Demo job");
+  await page.getByLabel("Job description", { exact: true }).fill("Demo job");
   await page.getByRole("button", { name: "Preview standard practice session" }).click();
   await expect(page).toHaveURL(/\/session$/);
   await nav.getByRole("link", { name: "Privacy", exact: true }).click();

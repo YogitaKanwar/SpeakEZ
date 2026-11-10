@@ -4,7 +4,8 @@ import Practice, { modes } from "./Practice";
 import type { PracticeMode, ScoreResponse } from "./types";
 import { api, createSession, feedbackUrl, type Dashboard, type StoredSession } from "./api";
 import Capture from "./Capture";
-import Interview, { initialQuestion } from "./Interview";
+import Interview, { initialQuestion, type Question } from "./Interview";
+import Resume from "./Resume";
 
 const button = "inline-flex items-center justify-center rounded-xl bg-accent px-5 py-3 font-semibold text-white hover:bg-teal-800";
 const card = "rounded-3xl border border-slate-200 bg-white p-6 shadow-card sm:p-8";
@@ -28,6 +29,7 @@ function Shell() {
   const [error, setError] = useState("");
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [question, setQuestion] = useState(initialQuestion);
+  const [plan, setPlan] = useState<Question[]>();
   const [dark, setDark] = useState(() => {
     try { return localStorage.getItem("speakez-theme") === "dark"; } catch { return false; }
   });
@@ -43,11 +45,12 @@ function Shell() {
     setHistory((previous) => [value, ...previous].slice(0, 20));
     try { localStorage.setItem("speakez-feedback", feedbackUrl(value)); } catch { /* URL still works. */ }
   }
-  async function start(selected: PracticeMode, camera = false) {
+  async function start(selected: PracticeMode, camera = false, questions?: Question[]) {
     setError("");
     try {
       const session = await createSession(selected, camera);
       setSessionId(session.id);
+      setPlan(questions);
     setMode(selected);
     setWebcamEnabled(camera);
     setDraftCamera(false);
@@ -128,7 +131,7 @@ function Shell() {
             </section>
           } />
           <Route path="/session" element={<>
-            <Interview key={sessionKey} mode={mode} onQuestion={setQuestion} result={result} />
+            <Interview key={sessionKey} mode={mode} onQuestion={setQuestion} result={result} plan={plan} />
             <p className="mb-5 text-sm text-slate-600">Current mode: {modes.find((item) => item.id === mode)?.name} · Camera {webcamEnabled ? "on (local browser estimates)" : "off"}. Leaving this page discards unsubmitted browser audio.</p>
             <Practice key={sessionKey} view="session" {...practiceProps} />
             <div className="mt-6 flex flex-wrap gap-4">{result && <Link className={button} to={feedbackUrl(result)}>Open Feedback</Link>}
@@ -139,13 +142,7 @@ function Shell() {
             {result ? <><Practice view="feedback" {...practiceProps} /><Link className={`${button} mt-6`} to="/session">Return to Session</Link></> :
               <div className={`${card} mt-6`}><p>No feedback yet. Record an answer or try a clearly labelled mock sample.</p><Link className={`${button} mt-5`} to="/session">Go to Session</Link></div>}
           </>} />
-          <Route path="/resume" element={<section className={card}>
-            <h1 className="text-3xl font-bold">Resume Interview</h1>
-            <p className="mt-3 text-slate-600">Resume matching and tailored questions are not connected yet. Draft text stays in this tab's memory and is never submitted. You can preview a standard practice session below.</p>
-            <label className="mt-6 block font-semibold">Resume text<textarea className="mt-2 block min-h-40 w-full rounded-xl border border-slate-200 bg-canvas p-3 font-normal" value={resume} onChange={(event) => setResume(event.target.value)} /></label>
-            <label className="mt-5 block font-semibold">Job description<textarea className="mt-2 block min-h-32 w-full rounded-xl border border-slate-200 bg-canvas p-3 font-normal" value={job} onChange={(event) => setJob(event.target.value)} /></label>
-            <button className={`${button} mt-6`} type="button" onClick={() => start("focus_15")}>Preview standard practice session</button>
-          </section>} />
+          <Route path="/resume" element={<Resume resume={resume} setResume={setResume} job={job} setJob={setJob} onStart={(questions) => void start("focus_15", false, questions)} />} />
           <Route path="/dashboard" element={<section className={card}>
             <h1 className="text-3xl font-bold">Dashboard</h1>
             <p className="mt-3 text-slate-600">Saved feedback for your anonymous browser identity. Demonstration samples are labelled separately from recordings; coaching remains simulated until real models are integrated.</p>
