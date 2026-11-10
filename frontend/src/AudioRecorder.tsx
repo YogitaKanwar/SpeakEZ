@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PracticeMode, ScoreResponse } from "./types";
 import { authHeaders } from "./api";
+import { cameraOff, type WebcamMetrics } from "./vision";
 
 const MAX_SECONDS = 180;
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -9,6 +10,8 @@ const newId = () => crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(n
   (value) => value.toString(16).padStart(2, "0")).join("");
 type Phase = "idle" | "requesting" | "recording" | "ready" | "submitting" | "submitted";
 type Props = {
+  onRecordingStart?: () => void;
+  onRecordingStop?: () => WebcamMetrics;
   sessionId?: string;
   mode: PracticeMode;
   webcamEnabled: boolean;
@@ -17,7 +20,7 @@ type Props = {
   disabled: boolean;
 };
 
-export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyChange, disabled, sessionId }: Props) {
+export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyChange, disabled, sessionId, onRecordingStart, onRecordingStop }: Props) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [seconds, setSeconds] = useState(0);
   const [level, setLevel] = useState(0);
@@ -39,7 +42,7 @@ export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyCha
 
   useEffect(() => {
     // Revoking consent applies even to an answer that was already recorded.
-    if (!webcamEnabled) metadata.current = { ...metadata.current, webcam_enabled: false };
+    if (!webcamEnabled) metadata.current = { ...metadata.current, webcam_enabled: false, webcam_metrics: cameraOff() };
   }, [webcamEnabled]);
 
   function release() {
@@ -123,6 +126,8 @@ export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyCha
         }
       };
       media.onstop = () => {
+        const webcam = webcamEnabled ? onRecordingStop?.() ?? cameraOff() : cameraOff();
+        metadata.current = { ...metadata.current, webcam_enabled: webcam.enabled, webcam_metrics: webcam };
         release();
         if (!alive.current || failed) return;
         const duration = (performance.now() - started.current) / 1000;
@@ -150,6 +155,7 @@ export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyCha
       if (!alive.current || currentAttempt !== attempt.current) { release(); return; }
       started.current = performance.now();
       media.start(250);
+      onRecordingStart?.();
       limitTimer.current = window.setTimeout(stop, MAX_SECONDS * 1000);
       setPhase("recording");
       const samples = new Uint8Array(256);

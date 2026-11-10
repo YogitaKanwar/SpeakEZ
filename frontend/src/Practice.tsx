@@ -3,6 +3,7 @@ import type { PracticeMode } from "./types";
 import type { ScoreResponse } from "./types";
 import AudioRecorder from "./AudioRecorder";
 import { authHeaders } from "./api";
+import CameraPanel, { type CameraHandle } from "./CameraPanel";
 
 const ScoreChart = lazy(() => import("./ScoreChart"));
 
@@ -41,6 +42,7 @@ export default function Practice({ view, mode, setMode, webcamEnabled, setWebcam
   const [recorderBusy, setRecorderBusy] = useState(false);
   const mounted = useRef(true);
   const sampleController = useRef<AbortController | null>(null);
+  const camera = useRef<CameraHandle>(null);
   useEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; sampleController.current?.abort(); };
@@ -134,7 +136,7 @@ export default function Practice({ view, mode, setMode, webcamEnabled, setWebcam
                   onChange={(event) => setWebcamEnabled(event.target.checked)}
                   type="checkbox"
                 />
-                Camera for this session (simulated aggregates)
+                Camera for this session
               </label>
               <button
                 className="rounded-xl bg-accent px-5 py-3 font-semibold text-white shadow-card transition hover:bg-teal-800 disabled:cursor-wait disabled:opacity-60"
@@ -150,8 +152,10 @@ export default function Practice({ view, mode, setMode, webcamEnabled, setWebcam
                 {error}
               </p>
             )}
-            <p className="mt-3 text-sm leading-6 text-slate-600">Camera consent applies only to this session. Video stays in the browser and is never uploaded; only summary numbers may be sent. You can turn it off at any time. This build uses simulated webcam aggregates and does not open the camera.</p>
+            <p className="mt-3 text-sm leading-6 text-slate-600">Camera consent applies only to this session. Video stays in the browser and is never uploaded; only summary numbers may be sent. You can turn it off at any time.</p>
+            <CameraPanel ref={camera} enabled={webcamEnabled} onDisable={() => setWebcamEnabled(false)} />
             <AudioRecorder mode={mode} webcamEnabled={webcamEnabled} disabled={loading || !sessionId} sessionId={sessionId}
+              onRecordingStart={() => camera.current?.begin()} onRecordingStop={() => camera.current?.end() ?? { enabled: false, gaze_ratio: null, head_pose_var: null, posture_score: null, away_events: null, slouch_events: null }}
               onBusyChange={setRecorderBusy}
               onResult={(response) => { setResult(response); setFromRecording(true); }} />
           </div>
@@ -204,8 +208,8 @@ export default function Practice({ view, mode, setMode, webcamEnabled, setWebcam
                 </Suspense>
               </div>
               <div className="mt-5 grid grid-cols-2 gap-3" aria-label="Camera scores">
-                <p className="rounded-xl bg-canvas p-3">Eye contact: {result.webcam.enabled ? `Simulated ${result.scores.eye_contact}` : "Camera off"}</p>
-                <p className="rounded-xl bg-canvas p-3">Posture: {result.webcam.enabled ? `Simulated ${result.scores.posture}` : "Camera off"}</p>
+                <p className="rounded-xl bg-canvas p-3">Eye contact: {result.webcam.enabled ? `${result.flags.includes("webcam_browser_estimates") ? "Browser estimate" : "Simulated"} ${result.scores.eye_contact}` : "Camera off"}</p>
+                <p className="rounded-xl bg-canvas p-3">Posture: {result.webcam.enabled ? `${result.flags.includes("webcam_browser_estimates") ? "Browser estimate" : "Simulated"} ${result.scores.posture}` : "Camera off"}</p>
               </div>
               <h3 className="mt-5 font-semibold">{fromRecording ? "Recording transcript" : "Simulated sample transcript"}</h3>
               {fromRecording && <p className="mt-2 text-sm text-amber-800">Your recording was validated and deleted. Transcription is unavailable in mock mode. Scores and audio features are simulated, not analysis of your recording.</p>}

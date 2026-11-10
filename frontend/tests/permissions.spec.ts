@@ -14,3 +14,14 @@ test("microphone denied gives an actionable error", async ({ page, context }) =>
   await expect(page.getByRole("alert")).toContainText("Microphone permission was denied");
   await expect(page.getByRole("button", { name: "Start recording", exact: true })).toBeEnabled();
 });
+
+test("camera denial falls back to camera off without blocking audio practice", async ({ page, context }) => {
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Browser.setPermission", { permission: { name: "camera" }, setting: "denied", origin: "http://127.0.0.1:5173" });
+  await page.goto("/modes");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Start selected session" }).click();
+  await expect(page.getByText("Camera unavailable or permission denied. Audio practice still works.")).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: "Camera for this session", exact: true })).not.toBeChecked();
+  await expect(page.getByRole("button", { name: "Start recording", exact: true })).toBeEnabled();
+});

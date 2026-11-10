@@ -42,7 +42,7 @@ test("camera consent resets on new session and reload and never persists to stor
   await expect(page.getByText(/Only summary numbers may be sent/)).toBeVisible();
   await consent.check();
   await page.getByRole("button", { name: "Start selected session" }).click();
-  const camera = page.getByRole("checkbox", { name: "Camera for this session (simulated aggregates)", exact: true });
+  const camera = page.getByRole("checkbox", { name: "Camera for this session", exact: true });
   await expect(camera).toBeChecked();
   await camera.uncheck();
   const response = page.waitForResponse("**/api/score");
@@ -75,7 +75,6 @@ test("revoking camera during recording changes upload consent and requests audio
   await page.goto("/modes");
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Start selected session" }).click();
-  expect(await page.evaluate(() => (window as unknown as { captureRequests: MediaStreamConstraints[] }).captureRequests)).toEqual([]);
   await page.getByRole("button", { name: "Start recording", exact: true }).click();
   await expect(page.getByRole("status")).toHaveText("Recording…");
   await expect(page.getByLabel("Recording timer")).toHaveText("00:02");
@@ -86,8 +85,12 @@ test("revoking camera during recording changes upload consent and requests audio
   const result = await (await response).json();
   expect(result.webcam.enabled).toBe(false);
   expect(result.scores.eye_contact).toBeNull();
-  expect(await page.evaluate(() => (window as unknown as { captureRequests: MediaStreamConstraints[] }).captureRequests))
-    .toEqual([{ audio: true, video: false }]);
+  const requests = await page.evaluate(() => (window as unknown as { captureRequests: MediaStreamConstraints[] }).captureRequests);
+  expect(requests).toContainEqual({ audio: true, video: false });
+  const cameraRequests = requests.filter((request) => request.video);
+  expect(cameraRequests.length).toBeGreaterThanOrEqual(1);
+  expect(cameraRequests.length).toBeLessThanOrEqual(2); // React StrictMode runs effect setup twice in development.
+  expect(cameraRequests.every((request) => request.audio === false)).toBe(true);
 });
 
 for (const width of [375, 768, 1440]) {

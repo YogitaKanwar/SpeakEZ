@@ -84,7 +84,10 @@ def score_upload(audio: UploadFile, request: ScoreRequest) -> ScoreResponse:
             return process_recording(path, duration, request)
         return score_recording(request, duration)
 
-    return validate_audio(audio, process)
+    try:
+        return validate_audio(audio, process)
+    except ValidationError as error:
+        raise HTTPException(422, "Camera aggregates or processor response violate the recording contract.") from error
 
 
 app.include_router(router_for(score_upload))

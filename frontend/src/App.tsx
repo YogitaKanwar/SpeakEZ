@@ -3,6 +3,7 @@ import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate }
 import Practice, { modes } from "./Practice";
 import type { PracticeMode, ScoreResponse } from "./types";
 import { api, createSession, feedbackUrl, type Dashboard, type StoredSession } from "./api";
+import Capture from "./Capture";
 
 const button = "inline-flex items-center justify-center rounded-xl bg-accent px-5 py-3 font-semibold text-white hover:bg-teal-800";
 const card = "rounded-3xl border border-slate-200 bg-white p-6 shadow-card sm:p-8";
@@ -117,7 +118,7 @@ function Shell() {
               </div>
               <div className="mt-6 rounded-2xl border border-slate-200 p-5" aria-labelledby="camera-consent">
                 <h2 id="camera-consent" className="font-bold">Camera consent for this session</h2>
-                <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">Video is processed only in your browser and is never uploaded. Only summary numbers may be sent for feedback. You can turn the camera option off at any time. Your choice is held in app memory for the current session only. This build uses simulated camera metrics and does not open your webcam.</p>
+                <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">Video is processed only in your browser and is never uploaded. Only summary numbers may be sent for feedback. You can turn the camera option off at any time. Your choice is held in app memory for the current session only. Look at the camera and sit upright for three seconds to calibrate browser estimates.</p>
                 <label className="mt-4 flex items-center gap-3"><input type="checkbox" checked={draftCamera} onChange={(event) => setDraftCamera(event.target.checked)} />Enable camera for this session</label>
               </div>
               <div className="mt-6 flex flex-wrap gap-3"><button type="button" className={button} onClick={() => start(mode, draftCamera)}>Start selected session</button><Link to="/resume" className="rounded-xl border border-accent px-5 py-3 font-semibold text-accent">Resume Interview</Link></div>
@@ -125,7 +126,7 @@ function Shell() {
             </section>
           } />
           <Route path="/session" element={<>
-            <p className="mb-5 text-sm text-slate-600">Current mode: {modes.find((item) => item.id === mode)?.name} · Camera {webcamEnabled ? "on (simulated)" : "off"}. Leaving this page discards unsubmitted browser audio.</p>
+            <p className="mb-5 text-sm text-slate-600">Current mode: {modes.find((item) => item.id === mode)?.name} · Camera {webcamEnabled ? "on (local browser estimates)" : "off"}. Leaving this page discards unsubmitted browser audio.</p>
             <Practice key={sessionKey} view="session" {...practiceProps} />
             <div className="mt-6 flex flex-wrap gap-4">{result && <Link className={button} to={feedbackUrl(result)}>Open Feedback</Link>}
               <button type="button" className="rounded-xl border border-slate-200 px-5 py-3" onClick={() => { setSessionId(undefined); pendingSession.current = null; setWebcamEnabled(false); setDraftCamera(false); setSessionKey((key) => key + 1); navigate("/modes"); }}>End session</button></div>
@@ -152,12 +153,13 @@ function Shell() {
           <Route path="/privacy" element={<section className={`${card} space-y-5`}>
             <h1 className="text-3xl font-bold">Privacy</h1>
             <p>Audio is captured only after microphone permission and Start recording. It leaves the browser only when you submit. The backend converts it locally and deletes the uploaded and converted files after processing, including on errors.</p>
-            <p>Video never leaves the browser. Camera consent is optional and applies to the current session only; turn it off at any time in Session. Webcam metrics are currently simulated, so this build does not request camera permission or capture video. Later camera processing may send summary numbers only.</p>
+            <p>Video never leaves the browser and is never recorded. Camera consent is optional and applies to the current session only; turn it off at any time in Session. Face and pose landmarks run locally. Only summary metrics and timestamped events are uploaded with audio. Browser estimates use a rule-based fallback until a compatible trained classifier is loaded.</p>
             <p>Scores and audio features are simulated. Newly recorded audio has no transcript because transcription is not connected yet.</p>
             <p>Feedback and skill ratings are saved in a local SQLite database under a random anonymous browser identity. Your anonymous identifier and theme preference are saved in browser storage. Resume drafts stay in this tab unless you explicitly consent to saving them. Raw audio is deleted after processing; replay uses only the browser's temporary copy.</p>
             <button type="button" className="rounded-xl border border-accent px-5 py-3 font-semibold text-accent" onClick={() => { setHistory([]); setResultState(null); setResume(""); setJob(""); setWebcamEnabled(false); setDraftCamera(false); setSessionKey((key) => key + 1); }}>Clear this tab's practice data</button>
           </section>} />
           <Route path="*" element={<section className={card}><h1 className="text-3xl font-bold">Page not found</h1><Link className={`${button} mt-6`} to="/">Return Home</Link></section>} />
+          <Route path="/capture" element={<Capture />} />
         </Routes>
       </main>
       <footer className="mx-auto max-w-6xl px-5 pb-8 text-sm text-slate-600 sm:px-8">SpeakEZ · Real recording, simulated coaching · <Link to="/privacy" className="underline">Privacy details</Link></footer>

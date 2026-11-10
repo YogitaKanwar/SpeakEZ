@@ -13,6 +13,15 @@ class ScoreRequest(BaseModel):
     target_skill: str = "self_introduction"
     difficulty: int = Field(default=2, ge=1, le=5)
     webcam_enabled: bool = False
+    webcam_metrics: "Webcam | None" = None
+
+    @model_validator(mode="after")
+    def current_camera_consent(self):
+        if self.webcam_metrics and self.webcam_metrics.enabled != self.webcam_enabled:
+            raise ValueError("Webcam metrics must match current-session camera consent")
+        if self.webcam_metrics and not self.webcam_enabled and any(value is not None for value in self.webcam_metrics.model_dump(exclude={"enabled"}).values()):
+            raise ValueError("Camera-off metrics must be null")
+        return self
 
 
 class AnswerRecord(BaseModel):
@@ -144,3 +153,6 @@ class ScoreResponse(AnswerRecord, Speech):
         elif self.scores.eye_contact is None or self.scores.posture is None:
             raise ValueError("camera-dependent scores must be present when webcam is enabled")
         return self
+
+
+ScoreRequest.model_rebuild()

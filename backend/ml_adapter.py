@@ -176,7 +176,7 @@ def inspect_audio_output(raw: dict, *, duration_sec: float | None = None,
             "Real inference cannot be represented by the frozen simulated=true contract. A coordinated contract revision is required.")
 
     if request is not None and not any(issue.severity == "error" for issue in report.issues):
-        payload = request.model_dump(exclude={"webcam_enabled"})
+        payload = request.model_dump(exclude={"webcam_enabled", "webcam_metrics"})
         payload.update(speech.model_dump(), duration_sec=duration, audio_features=features.model_dump(),
                        scores=source.scores.model_dump(), webcam=source.webcam.model_dump(),
                        explanations=[item.model_dump() for item in source.explanations],

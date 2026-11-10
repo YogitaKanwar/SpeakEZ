@@ -74,3 +74,18 @@ def test_real_mode_failure_does_not_persist_a_fake_answer(client, monkeypatch):
                            data={"metadata": json.dumps({"session_id": created["id"]})})
     assert response.status_code == 503
     assert client.get(f"/sessions/{created['id']}", headers=auth).json()["answers"] == []
+
+
+def test_browser_webcam_metrics_and_camera_off_contract(client):
+    auth = headers()
+    created = client.post("/sessions", headers=auth, json={"camera_enabled": True}).json()
+    metrics = {"enabled": True, "gaze_ratio": .8, "head_pose_var": .02, "posture_score": .9,
+               "away_events": [{"start": .1, "end": .9}], "slouch_events": []}
+    metadata = {"session_id": created["id"], "answer_id": str(uuid.uuid4()), "webcam_enabled": True, "webcam_metrics": metrics}
+    response = client.post("/answers", headers=auth, files={"audio": ("a.wav", wav_bytes(), "audio/wav")}, data={"metadata": json.dumps(metadata)})
+    assert response.status_code == 200, response.text
+    assert response.json()["webcam"] == metrics
+    assert response.json()["scores"]["eye_contact"] == 80
+    assert "webcam_browser_estimates" in response.json()["flags"]
+    metadata["webcam_enabled"] = False
+    assert client.post("/answers", headers=auth, files={"audio": ("a.wav", wav_bytes(), "audio/wav")}, data={"metadata": json.dumps(metadata)}).status_code == 422

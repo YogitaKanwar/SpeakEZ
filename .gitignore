@@ -60,3 +60,4 @@ model_cache/
 *.gguf
 *.tflite
 *.task
+frontend/public/vision/
