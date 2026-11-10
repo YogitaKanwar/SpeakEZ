@@ -1,6 +1,10 @@
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from typing import Annotated
 
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import ValidationError
+
+from audio import AudioBodyLimit, validate_audio
 from config import DEVICE, ML_MODE
 from mock_ml import score_answer
 from schemas import ScoreRequest, ScoreResponse
@@ -10,6 +14,8 @@ app = FastAPI(
     description="B1 development API; scoring responses are simulated.",
     version="0.1.0",
 )
+
+app.add_middleware(AudioBodyLimit)
 
 app.add_middleware(
     CORSMiddleware,
@@ -37,4 +43,18 @@ def health() -> dict[str, str | float]:
 
 @app.post("/api/score", response_model=ScoreResponse)
 def score(request: ScoreRequest) -> ScoreResponse:
+    return score_answer(request)
+
+
+@app.post("/api/audio/score", response_model=ScoreResponse)
+def score_audio(
+    audio: Annotated[UploadFile, File(description="1–180 seconds; up to 10 MiB")],
+    metadata: Annotated[str, Form(description="JSON using the existing ScoreRequest contract")],
+) -> ScoreResponse:
+    try:
+        request = ScoreRequest.model_validate_json(metadata)
+    except ValidationError as exc:
+        audio.file.close()
+        raise HTTPException(422, "Invalid recording metadata; use the ScoreRequest schema.") from exc
+    validate_audio(audio)
     return score_answer(request)

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import type { PracticeMode } from "./types";
 import type { ScoreResponse } from "./types";
+import AudioRecorder from "./AudioRecorder";
 
 const ScoreChart = lazy(() => import("./ScoreChart"));
 
@@ -25,6 +26,8 @@ export default function App() {
   const [result, setResult] = useState<ScoreResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [recorderBusy, setRecorderBusy] = useState(false);
+  const [fromRecording, setFromRecording] = useState(false);
 
   async function runSample() {
     setLoading(true);
@@ -42,6 +45,7 @@ export default function App() {
         throw new Error(`Scoring request failed (${response.status}): ${await response.text()}`);
       }
       setResult((await response.json()) as ScoreResponse);
+      setFromRecording(false);
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -70,7 +74,7 @@ export default function App() {
             <span className="text-xl">SpeakEZ</span>
           </a>
           <span className="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">
-            B1 simulated coaching
+            Simulated coaching · real audio recording
           </span>
         </div>
       </header>
@@ -93,6 +97,7 @@ export default function App() {
               {modes.map((item) => (
                 <button
                   aria-pressed={mode === item.id}
+                  disabled={recorderBusy || loading}
                   className={`rounded-2xl border p-4 text-left transition ${
                     mode === item.id
                       ? "border-accent bg-white shadow-card ring-1 ring-accent"
@@ -112,6 +117,7 @@ export default function App() {
               <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
                 <input
                   checked={webcamEnabled}
+                  disabled={recorderBusy || loading}
                   className="h-4 w-4 accent-accent"
                   onChange={(event) => setWebcamEnabled(event.target.checked)}
                   type="checkbox"
@@ -120,7 +126,7 @@ export default function App() {
               </label>
               <button
                 className="rounded-xl bg-accent px-5 py-3 font-semibold text-white shadow-card transition hover:bg-violet-700 disabled:cursor-wait disabled:opacity-60"
-                disabled={loading}
+                disabled={loading || recorderBusy}
                 onClick={runSample}
                 type="button"
               >
@@ -132,6 +138,9 @@ export default function App() {
                 {error}
               </p>
             )}
+            <AudioRecorder mode={mode} webcamEnabled={webcamEnabled} disabled={loading}
+              onBusyChange={setRecorderBusy}
+              onResult={(response) => { setResult(response); setFromRecording(true); }} />
           </div>
 
           <aside className="rounded-3xl bg-white p-6 shadow-card sm:p-8">
@@ -169,7 +178,7 @@ export default function App() {
             <article className="rounded-3xl bg-white p-6 shadow-card sm:p-8">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-sm font-semibold text-slate-500">Sample answer feedback</p>
+                  <p className="text-sm font-semibold text-slate-500">{fromRecording ? "Recording received · simulated feedback" : "Sample answer feedback"}</p>
                   <h2 className="mt-1 text-2xl font-bold">Delivery scores</h2>
                 </div>
                 <span className="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">
@@ -181,7 +190,8 @@ export default function App() {
                   <ScoreChart data={chartData} />
                 </Suspense>
               </div>
-              <h3 className="mt-5 font-semibold">Transcript</h3>
+              <h3 className="mt-5 font-semibold">Simulated sample transcript</h3>
+              {fromRecording && <p className="mt-2 text-sm text-amber-800">Your recording was validated and deleted. This sample transcript and these scores are mock output, not analysis of your recording.</p>}
               <p className="mt-2 leading-7 text-slate-600">{result.transcript}</p>
               <div className="mt-6 space-y-3">
                 {result.explanations.map((item, index) => (

@@ -1,6 +1,6 @@
 # SpeakEZ
 
-SpeakEZ is an AI/ML communication-coaching capstone. B1 establishes a React/Vite frontend and FastAPI backend with a deterministic mock scorer. **Every B1 score and explanation is simulated; no trained ML models are loaded.**
+SpeakEZ is an AI/ML communication-coaching capstone. B1 establishes a React/Vite frontend and FastAPI backend with a deterministic mock scorer. B3 adds real microphone recording, playback, and ephemeral audio ingestion. **Every score, transcript, explanation, and recommendation remains simulated; no trained ML models are loaded.**
 
 Raw webcam video is not part of the API contract. When camera practice is enabled, only browser-computed aggregate metrics are represented. The B1 mock creates sample aggregate values and sends no video.
 
@@ -8,7 +8,7 @@ Raw webcam video is not part of the API contract. When camera practice is enable
 
 - Windows 10/11 with PowerShell
 - Node.js 20 or newer and npm
-- Python 3.11 or newer
+- Python 3.11 or newer (`python` must resolve to that interpreter)
 
 The project defaults to `ML_MODE=mock` and `DEVICE=cpu`. B1 adds no GPU, paid, or real-model dependencies.
 
@@ -25,7 +25,7 @@ In a PowerShell window at the repository root:
 
 ```powershell
 cd backend
-py -3.11 -m venv .venv
+python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 Copy-Item ..\.env.example .env
 .\.venv\Scripts\python.exe -m uvicorn main:app --reload
@@ -78,10 +78,37 @@ In a PowerShell window at the repository root:
 
 ```powershell
 cd backend
-.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pytest -q --basetemp=.pytest_cache/b3
 ```
 
 Tests validate contract fields and ranges, timestamp bounds, pause and filler samples, camera-off nulls, camera-on metrics, all practice modes, and the health/scoring endpoints.
+
+## B3 real audio recording
+
+On HTTPS or localhost, select a mode and click **Start recording**, then grant microphone permission. The app requests audio only. A timer and live microphone level meter run while recording. Click **Stop recording**, use the audio player to listen or replay, then **Re-record** or **Submit recording**. Recording stops automatically at 180 seconds. Empty recordings, recordings shorter than one second, and files larger than 10 MiB are rejected. Upload failures retain local playback and allow retry. Reloading or closing the page discards the browser recording.
+
+The browser uses native `getUserMedia` and `MediaRecorder`, preferring Opus WebM, then Ogg, then MP4. The level meter uses Web Audio and has no connection to speakers. Mode and webcam selection are captured when recording starts; re-record to change that recording's metadata. The webcam toggle still enables only B1 simulated aggregates and never requests a camera.
+
+`POST /api/audio/score` accepts multipart fields:
+
+- `audio`: WebM, Ogg, MP4, or WAV audio, at most 10 MiB and 1–180 decoded seconds.
+- `metadata`: a JSON string matching the existing `ScoreRequest` schema (`session_id`, `answer_id`, `mode`, `question_text`, `target_skill`, `difficulty`, `webcam_enabled`). The UI creates a session UUID and a fresh answer UUID per recording.
+
+The backend limits request bytes before multipart parsing (10 MiB plus 64 KiB for form overhead), checks MIME type and file size, and uses ffmpeg to decode to 16 kHz, mono, signed 16-bit PCM WAV. Duration is checked from the decoded WAV, independent of client metadata. Decoder execution has a 30-second timeout and a bounded output duration. Source and normalized files live in an isolated temporary directory and are deleted on both success and failure; recordings are never persisted by the app. Successful responses use the unchanged B1 `ScoreResponse`, including `simulated: true` and the fixed 32-second mock answer. The response duration and transcript describe that mock sample, not the uploaded audio. `POST /api/score` continues accepting JSON unchanged.
+
+Conversion uses `FFMPEG_BINARY` when set, then a system `ffmpeg`, then the binary bundled by `imageio-ffmpeg` in `requirements.txt`. No separate Windows ffmpeg installation is required. Errors return 413 for size, 415 for unsupported MIME type, 422 for missing/invalid metadata, corrupt audio or duration violations, and 503 if conversion is unavailable. No audio or transcript is sent to an external model service.
+
+## Browser tests
+
+From `frontend/`, with backend dependencies and Google Chrome already installed (Chrome is used for the native permission-denial test):
+
+```powershell
+npm.cmd install
+npx.cmd playwright install chromium
+npm.cmd run test:e2e
+```
+
+Playwright starts both local servers; ports 8000 and 5173 must be free. Tests exercise native browser recording with Chromium's synthetic microphone device, a nonzero level meter, timer, stop, playback/replay, re-record, real multipart upload through ffmpeg, camera-off behavior, microphone denial, short recording rejection, upload retry, and the existing sample modes/webcam/chart. The synthetic device verifies the recording pipeline without capturing room audio; physical microphone quality and other browsers require manual checks. Backend tests separately exercise real WAV/WebM/Ogg/MP4 conversion, normalized format, metadata, request/file limits, decoded duration, converter failures, and temporary-file cleanup.
 
 ## B1 mock response notes
 
