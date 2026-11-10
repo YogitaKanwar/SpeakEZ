@@ -5,6 +5,9 @@ data/*
 !data/.gitkeep
 features/*
 !features/.gitkeep
+!features/**/
+!features/*.py
+!features/**/*.py
 models/*
 !models/.gitkeep
 results/*
