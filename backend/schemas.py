@@ -1,0 +1,146 @@
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, Field, model_validator
+
+PracticeMode = Literal["drill_5", "focus_15", "full_30"]
+
+
+class ScoreRequest(BaseModel):
+    session_id: str = "sample-session"
+    answer_id: str = "sample-answer"
+    mode: PracticeMode = "drill_5"
+    question_text: str = "Tell me about yourself."
+    target_skill: str = "self_introduction"
+    difficulty: int = Field(default=2, ge=1, le=5)
+    webcam_enabled: bool = False
+
+
+class AnswerRecord(BaseModel):
+    session_id: str
+    answer_id: str
+    mode: PracticeMode
+    question_text: str
+    target_skill: str
+    difficulty: int = Field(ge=1, le=5)
+    duration_sec: float = Field(gt=0)
+
+
+class TimedWord(BaseModel):
+    word: str
+    start: float = Field(ge=0)
+    end: float = Field(gt=0)
+
+    @model_validator(mode="after")
+    def end_after_start(self):
+        if self.end <= self.start:
+            raise ValueError("word end must be after its start")
+        return self
+
+
+class TimedEvent(BaseModel):
+    start: float = Field(ge=0)
+    end: float = Field(gt=0)
+
+    @model_validator(mode="after")
+    def end_after_start(self):
+        if self.end <= self.start:
+            raise ValueError("event end must be after its start")
+        return self
+
+
+class FillerEvent(TimedEvent):
+    word: str
+
+
+class Speech(BaseModel):
+    transcript: str
+    words: list[TimedWord]
+    filler_events: list[FillerEvent]
+    pause_events: list[TimedEvent]
+
+
+class AudioFeatures(BaseModel):
+    wpm: float = Field(ge=0)
+    speech_ratio: float = Field(ge=0, le=1)
+    pause_ratio: float = Field(ge=0, le=1)
+    avg_pause_sec: float = Field(ge=0)
+    pitch_mean: float = Field(ge=0)
+    pitch_std: float = Field(ge=0)
+    energy_std: float = Field(ge=0, le=1)
+    jitter: float = Field(ge=0, le=1)
+    shimmer: float = Field(ge=0, le=1)
+    filler_rate: float = Field(ge=0)
+    repetition_rate: float = Field(ge=0)
+
+
+class Webcam(BaseModel):
+    enabled: bool
+    gaze_ratio: float | None = Field(default=None, ge=0, le=1)
+    head_pose_var: float | None = Field(default=None, ge=0)
+    posture_score: float | None = Field(default=None, ge=0, le=1)
+    away_events: list[TimedEvent] | None = None
+    slouch_events: list[TimedEvent] | None = None
+
+
+class Scores(BaseModel):
+    fluency: float = Field(ge=0, le=100)
+    prosody: float = Field(ge=0, le=100)
+    disfluency: float = Field(ge=0, le=100)
+    relevance: float = Field(ge=0, le=100)
+    structure: float = Field(ge=0, le=100)
+    delivery_overall: float = Field(ge=0, le=100)
+    eye_contact: float | None = Field(default=None, ge=0, le=100)
+    posture: float | None = Field(default=None, ge=0, le=100)
+    vocal_assertiveness: float | None = Field(default=None, ge=0, le=100)
+    vocal_energy: float | None = Field(default=None, ge=0, le=100)
+
+
+class Explanation(BaseModel):
+    feature: str
+    direction: Literal["up", "down"]
+    impact: float = Field(ge=0, le=1)
+    text: str
+    timestamp: float | None = Field(default=None, ge=0)
+
+
+class Adaptive(BaseModel):
+    skill_ratings: dict[str, Annotated[float, Field(ge=0, le=100)]]
+    next_skill: str
+    next_difficulty: int = Field(ge=1, le=5)
+    next_question_type: str
+
+
+class ScoreResponse(AnswerRecord, Speech):
+    audio_features: AudioFeatures
+    webcam: Webcam
+    scores: Scores
+    explanations: list[Explanation]
+    flags: list[str]
+    adaptive: Adaptive
+    simulated: Literal[True] = True
+
+    @model_validator(mode="after")
+    def validate_contract_consistency(self):
+        timed_events = self.words + self.filler_events + self.pause_events
+        if self.webcam.away_events:
+            timed_events += self.webcam.away_events
+        if self.webcam.slouch_events:
+            timed_events += self.webcam.slouch_events
+        if any(event.end > self.duration_sec for event in timed_events):
+            raise ValueError("speech and webcam event timestamps must fit within duration_sec")
+        if any(event.end - event.start <= 0.7 for event in self.pause_events):
+            raise ValueError("pause events must be longer than 0.7 seconds")
+        if any(
+            explanation.timestamp is not None and explanation.timestamp > self.duration_sec
+            for explanation in self.explanations
+        ):
+            raise ValueError("explanation timestamps must fit within duration_sec")
+        if not self.webcam.enabled:
+            webcam_metrics = self.webcam.model_dump(exclude={"enabled"})
+            if any(value is not None for value in webcam_metrics.values()):
+                raise ValueError("webcam metrics must be null when webcam is disabled")
+            if self.scores.eye_contact is not None or self.scores.posture is not None:
+                raise ValueError("camera-dependent scores must be null when webcam is disabled")
+        elif self.scores.eye_contact is None or self.scores.posture is None:
+            raise ValueError("camera-dependent scores must be present when webcam is enabled")
+        return self
