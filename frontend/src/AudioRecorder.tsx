@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { PracticeMode, ScoreResponse } from "./types";
+import { authHeaders } from "./api";
 
 const MAX_SECONDS = 180;
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -8,6 +9,7 @@ const newId = () => crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(n
   (value) => value.toString(16).padStart(2, "0")).join("");
 type Phase = "idle" | "requesting" | "recording" | "ready" | "submitting" | "submitted";
 type Props = {
+  sessionId?: string;
   mode: PracticeMode;
   webcamEnabled: boolean;
   onResult: (result: ScoreResponse) => void;
@@ -15,7 +17,7 @@ type Props = {
   disabled: boolean;
 };
 
-export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyChange, disabled }: Props) {
+export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyChange, disabled, sessionId }: Props) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [seconds, setSeconds] = useState(0);
   const [level, setLevel] = useState(0);
@@ -90,7 +92,7 @@ export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyCha
     setSeconds(0);
     setPhase("requesting");
     metadata.current = {
-      session_id: session.current, answer_id: newId(), mode,
+      session_id: sessionId ?? session.current, answer_id: newId(), mode,
       question_text: QUESTION, target_skill: "self_introduction", difficulty: 2,
       webcam_enabled: webcamEnabled,
     };
@@ -190,7 +192,7 @@ export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyCha
     body.append("audio", blob, `answer.${extension}`);
     body.append("metadata", JSON.stringify(metadata.current));
     try {
-      const response = await fetch("/api/audio/score", { method: "POST", body, signal: controller.signal });
+      const response = await fetch(sessionId ? "/answers" : "/api/audio/score", { method: "POST", body, signal: controller.signal, headers: sessionId ? authHeaders() : undefined });
       if (!response.ok) {
         const message = await response.json().catch(() => null);
         throw new Error(typeof message?.detail === "string" ? message.detail :

@@ -1,4 +1,5 @@
 from typing import Annotated
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,8 +11,18 @@ from mock_ml import score_answer
 from mock_ml import score_recording
 from ml_service import process_recording
 from schemas import ScoreRequest, ScoreResponse
+import database
+from persistence import router_for, save_response, owner
+from fastapi import Header
+
+
+@asynccontextmanager
+async def lifespan(app):
+    database.init_db()
+    yield
 
 app = FastAPI(
+    lifespan=lifespan,
     title="SpeakEZ API",
     description="B1 development API; scoring responses are simulated.",
     version="0.1.0",
@@ -45,10 +56,13 @@ def health() -> dict[str, object]:
 
 
 @app.post("/api/score", response_model=ScoreResponse)
-def score(request: ScoreRequest) -> ScoreResponse:
+def score(request: ScoreRequest, x_user_id: str | None = Header(default=None)) -> ScoreResponse:
     if ML_MODE == "real":
         raise HTTPException(409, "Real mode requires a recording. Use /api/audio/score; sample JSON is not inference.")
-    return score_answer(request)
+    response = score_answer(request)
+    if x_user_id:
+        response.flags.append("demo_sample")
+    return save_response(response, owner(x_user_id), "sample") if x_user_id else response
 
 
 @app.post("/api/audio/score", response_model=ScoreResponse)
@@ -61,9 +75,16 @@ def score_audio(
     except ValidationError as exc:
         audio.file.close()
         raise HTTPException(422, "Invalid recording metadata; use the ScoreRequest schema.") from exc
+    return score_upload(audio, request)
+
+
+def score_upload(audio: UploadFile, request: ScoreRequest) -> ScoreResponse:
     def process(path, duration):
         if ML_MODE == "real":
             return process_recording(path, duration, request)
         return score_recording(request, duration)
 
     return validate_audio(audio, process)
+
+
+app.include_router(router_for(score_upload))

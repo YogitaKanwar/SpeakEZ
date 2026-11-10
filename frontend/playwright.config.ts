@@ -1,4 +1,7 @@
 import { defineConfig } from "@playwright/test";
+import { resolve } from "node:path";
+import { mkdirSync } from "node:fs";
+mkdirSync(resolve("../.pytest_cache"), { recursive: true });
 
 export default defineConfig({
   testDir: "./tests",
@@ -14,6 +17,7 @@ export default defineConfig({
     {
       command: `${process.platform === "win32" ? "..\\backend\\.venv\\Scripts\\python.exe" : "../backend/.venv/bin/python"} -m uvicorn main:app --app-dir ../backend --host 127.0.0.1 --port 8000`,
       url: "http://127.0.0.1:8000/health",
+      env: { DATABASE_URL: `sqlite:///${resolve("../.pytest_cache/browser.sqlite").replaceAll("\\", "/")}` },
       reuseExistingServer: false,
     },
     {

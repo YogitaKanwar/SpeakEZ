@@ -30,7 +30,7 @@ class AudioBodyLimit:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["path"] != "/api/audio/score":
+        if scope["type"] != "http" or scope["path"] not in {"/api/audio/score", "/answers", "/resume/extract"}:
             return await self.app(scope, receive, send)
         headers = dict(scope.get("headers", []))
         try:

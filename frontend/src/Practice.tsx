@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { PracticeMode } from "./types";
 import type { ScoreResponse } from "./types";
 import AudioRecorder from "./AudioRecorder";
+import { authHeaders } from "./api";
 
 const ScoreChart = lazy(() => import("./ScoreChart"));
 
@@ -21,6 +22,7 @@ const scoreNames: Record<string, string> = {
 };
 
 type Props = {
+  sessionId?: string;
   view: "session" | "feedback";
   mode: PracticeMode;
   setMode: (mode: PracticeMode) => void;
@@ -33,7 +35,7 @@ type Props = {
 };
 
 export default function Practice({ view, mode, setMode, webcamEnabled, setWebcamEnabled,
-  result, setResult, fromRecording, setFromRecording }: Props) {
+  result, setResult, fromRecording, setFromRecording, sessionId }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [recorderBusy, setRecorderBusy] = useState(false);
@@ -53,9 +55,10 @@ export default function Practice({ view, mode, setMode, webcamEnabled, setWebcam
       const response = await fetch("/api/score", {
         method: "POST",
         signal: controller.signal,
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(sessionId ? authHeaders() : {}) },
         body: JSON.stringify({
           mode,
+          ...(sessionId ? { session_id: sessionId, answer_id: crypto.randomUUID() } : {}),
           webcam_enabled: webcamEnabled,
         }),
       });
@@ -135,7 +138,7 @@ export default function Practice({ view, mode, setMode, webcamEnabled, setWebcam
               </label>
               <button
                 className="rounded-xl bg-accent px-5 py-3 font-semibold text-white shadow-card transition hover:bg-teal-800 disabled:cursor-wait disabled:opacity-60"
-                disabled={loading || recorderBusy}
+                disabled={loading || recorderBusy || !sessionId}
                 onClick={runSample}
                 type="button"
               >
@@ -148,7 +151,7 @@ export default function Practice({ view, mode, setMode, webcamEnabled, setWebcam
               </p>
             )}
             <p className="mt-3 text-sm leading-6 text-slate-600">Camera consent applies only to this session. Video stays in the browser and is never uploaded; only summary numbers may be sent. You can turn it off at any time. This build uses simulated webcam aggregates and does not open the camera.</p>
-            <AudioRecorder mode={mode} webcamEnabled={webcamEnabled} disabled={loading}
+            <AudioRecorder mode={mode} webcamEnabled={webcamEnabled} disabled={loading || !sessionId} sessionId={sessionId}
               onBusyChange={setRecorderBusy}
               onResult={(response) => { setResult(response); setFromRecording(true); }} />
           </div>

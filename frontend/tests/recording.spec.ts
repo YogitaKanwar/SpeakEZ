@@ -27,7 +27,7 @@ test("native MediaRecorder, level, timer, replay, re-record, multipart upload, c
   const recordingBytes = await playback.evaluate(async (element: HTMLAudioElement) =>
     (await (await fetch(element.currentSrc)).blob()).size);
   expect(recordingBytes).toBeGreaterThan(0);
-  const responsePromise = page.waitForResponse("**/api/audio/score");
+  const responsePromise = page.waitForResponse("**/answers");
   await page.getByRole("button", { name: "Submit recording", exact: true }).click();
   const response = await responsePromise;
   expect(response.status()).toBe(200);
@@ -81,11 +81,11 @@ test("too-short recording is rejected and can be retried", async ({ page }) => {
 test("failed upload preserves playback and supports retry", async ({ page }) => {
   await page.goto("/session");
   await record(page);
-  await page.route("**/api/audio/score", (route) => route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ detail: "Temporary converter failure" }) }));
+  await page.route("**/answers", (route) => route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ detail: "Temporary converter failure" }) }));
   await page.getByRole("button", { name: "Submit recording", exact: true }).click();
   await expect(page.getByRole("alert")).toHaveText("Temporary converter failure");
   await expect(page.getByLabel("Recording playback")).toBeVisible();
-  await page.unroute("**/api/audio/score");
+  await page.unroute("**/answers");
   await page.getByRole("button", { name: "Submit recording", exact: true }).click();
   await expect(page.getByRole("status")).toHaveText("Uploaded · mock feedback below");
 });

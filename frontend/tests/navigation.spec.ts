@@ -17,7 +17,7 @@ test("B2 all seven pages, browser history, mock feedback, dashboard and resume p
   await nav.getByRole("link", { name: "Dashboard", exact: true }).click();
   await expect(page.getByText("1 feedback result", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: /simulated delivery/ }).click();
-  await expect(page).toHaveURL(/\/feedback$/);
+  await expect(page).toHaveURL(/\/feedback\?/);
   await page.goBack();
   await expect(page).toHaveURL(/\/dashboard$/);
   await nav.getByRole("link", { name: "Resume", exact: true }).click();
@@ -29,7 +29,7 @@ test("B2 all seven pages, browser history, mock feedback, dashboard and resume p
   await expect(page.getByText(/Video never leaves the browser/)).toBeVisible();
   await page.getByRole("button", { name: "Clear this tab's practice data" }).click();
   await nav.getByRole("link", { name: "Dashboard", exact: true }).click();
-  await expect(page.getByText(/No results in this tab/)).toBeVisible();
+  await expect(page.getByText("1 feedback result", { exact: true })).toBeVisible();
   await nav.getByRole("link", { name: "Home", exact: true }).click();
   await page.getByRole("button", { name: "5-minute Daily Drill", exact: true }).click();
   await expect(page.getByText(/Current mode: Daily Drill/)).toBeVisible();
@@ -48,8 +48,8 @@ test("camera consent resets on new session and reload and never persists to stor
   const response = page.waitForResponse("**/api/score");
   await page.getByRole("button", { name: "Try a sample answer" }).click();
   expect((await (await response).json()).webcam.enabled).toBe(false);
-  expect(await page.evaluate(() => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage) })))
-    .toEqual({ local: ["speakez-theme"], session: [] });
+  expect(await page.evaluate(() => ({ local: Object.keys(localStorage).sort(), session: Object.keys(sessionStorage) })))
+    .toEqual({ local: ["speakez-feedback", "speakez-theme", "speakez-user"], session: [] });
   await camera.check();
   await page.reload();
   await expect(camera).not.toBeChecked();
@@ -81,7 +81,7 @@ test("revoking camera during recording changes upload consent and requests audio
   await expect(page.getByLabel("Recording timer")).toHaveText("00:02");
   await page.getByRole("checkbox").uncheck();
   await page.getByRole("button", { name: "Stop recording" }).click();
-  const response = page.waitForResponse("**/api/audio/score");
+  const response = page.waitForResponse("**/answers");
   await page.getByRole("button", { name: "Submit recording", exact: true }).click();
   const result = await (await response).json();
   expect(result.webcam.enabled).toBe(false);
