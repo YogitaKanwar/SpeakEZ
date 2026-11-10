@@ -38,6 +38,7 @@ class FollowupInput(BaseModel):
 
 class StructureInput(BaseModel):
     transcript: str = Field(default="", max_length=20000)
+    allow_llm: bool = False
 
 
 class Check(BaseModel):
@@ -95,7 +96,7 @@ def followup(body: FollowupInput):
 def structure(body: StructureInput):
     if not body.transcript.strip():
         return {"source": "unavailable", "prep": [], "star": [], "score": None, "reasons": ["No transcript is available. No structure score was invented."]}
-    assessed = call_json("Evaluate PREP and STAR with short exact transcript quotes as evidence", body.model_dump(), Structure)
+    assessed = call_json("Evaluate PREP and STAR with short exact transcript quotes as evidence", body.model_dump(), Structure) if body.allow_llm else None
     if assessed:
         for check in assessed.prep + assessed.star:
             if check.evidence and check.evidence not in body.transcript:

@@ -3,6 +3,7 @@ import type { PracticeMode, ScoreResponse } from "./types";
 import { authHeaders } from "./api";
 import { cameraOff, type WebcamMetrics } from "./vision";
 import { initialQuestion, type Question } from "./Interview";
+import { rememberRecording } from "./replay";
 
 const MAX_SECONDS = 180;
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -206,7 +207,7 @@ export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyCha
           typeof message?.detail?.message === "string" ? message.detail.message : `Upload failed (${response.status}).`);
       }
       const result = await response.json() as ScoreResponse;
-      if (alive.current) { onResult(result); setPhase("submitted"); }
+      if (alive.current) { rememberRecording(result.answer_id, blob); onResult(result); setPhase("submitted"); }
     } catch (cause) {
       if (alive.current) {
         setError(cause instanceof DOMException && cause.name === "AbortError"

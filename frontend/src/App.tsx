@@ -6,6 +6,7 @@ import { api, createSession, feedbackUrl, type Dashboard, type StoredSession } f
 import Capture from "./Capture";
 import Interview, { initialQuestion, type Question } from "./Interview";
 import Resume from "./Resume";
+import { clearRecordings } from "./replay";
 
 const button = "inline-flex items-center justify-center rounded-xl bg-accent px-5 py-3 font-semibold text-white hover:bg-teal-800";
 const card = "rounded-3xl border border-slate-200 bg-white p-6 shadow-card sm:p-8";
@@ -80,7 +81,8 @@ function Shell() {
     }
     return () => { active = false; };
   }, [location.pathname, location.search, sessionId]);
-  const practiceProps = { mode, setMode, webcamEnabled, setWebcamEnabled, result, setResult, fromRecording, setFromRecording, sessionId, question };
+  const practiceProps = { mode, setMode, webcamEnabled, setWebcamEnabled, result, setResult, fromRecording, setFromRecording, sessionId, question,
+    onRetry: () => { if (result) void start(result.mode, false, [{ id: `retry-${crypto.randomUUID()}`, question_text: result.question_text, target_skill: result.target_skill, difficulty: result.difficulty, category: "retry" }]); } };
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
@@ -156,7 +158,7 @@ function Shell() {
             <p>Video never leaves the browser and is never recorded. Camera consent is optional and applies to the current session only; turn it off at any time in Session. Face and pose landmarks run locally. Only summary metrics and timestamped events are uploaded with audio. Browser estimates use a rule-based fallback until a compatible trained classifier is loaded.</p>
             <p>Scores and audio features are simulated. Newly recorded audio has no transcript because transcription is not connected yet.</p>
             <p>Feedback and skill ratings are saved in a local SQLite database under a random anonymous browser identity. Your anonymous identifier and theme preference are saved in browser storage. Resume drafts stay in this tab unless you explicitly consent to saving them. Raw audio is deleted after processing; replay uses only the browser's temporary copy.</p>
-            <button type="button" className="rounded-xl border border-accent px-5 py-3 font-semibold text-accent" onClick={() => { setHistory([]); setResultState(null); setResume(""); setJob(""); setWebcamEnabled(false); setDraftCamera(false); setSessionKey((key) => key + 1); }}>Clear this tab's practice data</button>
+            <button type="button" className="rounded-xl border border-accent px-5 py-3 font-semibold text-accent" onClick={() => { clearRecordings(); setHistory([]); setResultState(null); setResume(""); setJob(""); setWebcamEnabled(false); setDraftCamera(false); setSessionKey((key) => key + 1); }}>Clear this tab's practice data</button>
           </section>} />
           <Route path="*" element={<section className={card}><h1 className="text-3xl font-bold">Page not found</h1><Link className={`${button} mt-6`} to="/">Return Home</Link></section>} />
           <Route path="/capture" element={<Capture />} />

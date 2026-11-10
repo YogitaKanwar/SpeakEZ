@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PracticeMode } from "./types";
 import type { ScoreResponse } from "./types";
 import AudioRecorder from "./AudioRecorder";
@@ -6,7 +6,7 @@ import { authHeaders } from "./api";
 import CameraPanel, { type CameraHandle } from "./CameraPanel";
 import type { Question } from "./Interview";
 
-const ScoreChart = lazy(() => import("./ScoreChart"));
+import Feedback from "./Feedback";
 
 export const modes: { id: PracticeMode; name: string; detail: string }[] = [
   { id: "drill_5", name: "Daily Drill", detail: "5 min · one question" },
@@ -14,18 +14,10 @@ export const modes: { id: PracticeMode; name: string; detail: string }[] = [
   { id: "full_30", name: "Full Mock", detail: "30 min · six questions" },
 ];
 
-const scoreNames: Record<string, string> = {
-  fluency: "Fluency",
-  prosody: "Prosody",
-  disfluency: "Disfluency",
-  relevance: "Relevance",
-  structure: "Structure",
-  delivery_overall: "Overall delivery",
-};
-
 type Props = {
   question?: Question;
   sessionId?: string;
+  onRetry?: () => void;
   view: "session" | "feedback";
   mode: PracticeMode;
   setMode: (mode: PracticeMode) => void;
@@ -38,7 +30,7 @@ type Props = {
 };
 
 export default function Practice({ view, mode, setMode, webcamEnabled, setWebcamEnabled,
-  result, setResult, fromRecording, setFromRecording, sessionId, question }: Props) {
+  result, setResult, fromRecording, setFromRecording, sessionId, question, onRetry }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [recorderBusy, setRecorderBusy] = useState(false);
@@ -85,12 +77,6 @@ export default function Practice({ view, mode, setMode, webcamEnabled, setWebcam
       if (mounted.current) setLoading(false);
     }
   }
-
-  const chartData = result
-    ? Object.entries(result.scores)
-        .filter((entry): entry is [string, number] => entry[0] in scoreNames && entry[1] !== null)
-        .map(([key, value]) => ({ name: scoreNames[key], score: value }))
-    : [];
 
   return (
     <div className="bg-canvas text-ink">
@@ -194,68 +180,7 @@ export default function Practice({ view, mode, setMode, webcamEnabled, setWebcam
           </aside>
         </section>)}
 
-        {result && (
-          <section className="mt-12 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-            <article className="rounded-3xl bg-white p-6 shadow-card sm:p-8">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-slate-500">{fromRecording ? "Recording received · simulated feedback" : "Sample answer feedback"}</p>
-                  <h2 className="mt-1 text-2xl font-bold">Delivery scores</h2>
-                </div>
-                <span className="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">
-                  Simulated · not an ML result
-                </span>
-              </div>
-              <div className="mt-6 h-72 w-full" role="img" aria-label="Bar chart showing simulated communication scores">
-                <Suspense fallback={<p className="pt-24 text-center text-sm text-slate-500">Loading score chart…</p>}>
-                  <ScoreChart data={chartData} />
-                </Suspense>
-              </div>
-              <div className="mt-5 grid grid-cols-2 gap-3" aria-label="Camera scores">
-                <p className="rounded-xl bg-canvas p-3">Eye contact: {result.webcam.enabled ? `${result.flags.includes("webcam_browser_estimates") ? "Browser estimate" : "Simulated"} ${result.scores.eye_contact}` : "Camera off"}</p>
-                <p className="rounded-xl bg-canvas p-3">Posture: {result.webcam.enabled ? `${result.flags.includes("webcam_browser_estimates") ? "Browser estimate" : "Simulated"} ${result.scores.posture}` : "Camera off"}</p>
-              </div>
-              <h3 className="mt-5 font-semibold">{fromRecording ? "Recording transcript" : "Simulated sample transcript"}</h3>
-              {fromRecording && <p className="mt-2 text-sm text-amber-800">Your recording was validated and deleted. Transcription is unavailable in mock mode. Scores and audio features are simulated, not analysis of your recording.</p>}
-              <p className="mt-2 leading-7 text-slate-600">{result.transcript || "Transcription unavailable. No sample transcript has been assigned to your recording."}</p>
-              <div className="mt-6 space-y-3">
-                {result.explanations.map((item, index) => (
-                  <div className="rounded-2xl bg-canvas p-4" key={`${item.feature}-${index}`}>
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="font-semibold capitalize">{item.feature.replace(/_/g, " ")}</span>
-                      <span className="text-xs font-medium text-slate-500">
-                        {item.timestamp === null ? "No timestamp" : `${item.timestamp.toFixed(1)}s`}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-sm leading-6 text-slate-600">{item.text}</p>
-                  </div>
-                ))}
-              </div>
-            </article>
-
-            <aside className="rounded-3xl bg-white p-6 shadow-card sm:p-8">
-              <p className="text-sm font-semibold text-slate-500">Keep building</p>
-              <h2 className="mt-1 text-2xl font-bold">Your next practice</h2>
-              <p className="mt-3 text-slate-600">
-                Focus on <span className="font-semibold text-ink">{result.adaptive.next_skill.replace(/_/g, " ")}</span>
-                {" "}at difficulty {result.adaptive.next_difficulty}.
-              </p>
-              <div className="mt-6 rounded-2xl bg-teal-50 p-5">
-                <p className="text-sm font-semibold text-accent">Recommended question</p>
-                <p className="mt-2 font-medium capitalize text-ink">
-                  {result.adaptive.next_question_type.replace(/_/g, " ")}
-                </p>
-              </div>
-              <p className="mt-6 text-sm leading-6 text-slate-500">
-                Webcam metrics: {result.webcam.enabled ? "on (simulated aggregates)" : "off"}
-              </p>
-              <p className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-900">
-                Scores and camera metrics are simulated. No trained speech or webcam
-                models are used, and no video is uploaded.
-              </p>
-            </aside>
-          </section>
-        )}
+        {result && <Feedback result={result} fromRecording={fromRecording} onRetry={onRetry} />}
       </div>
     </div>
   );
