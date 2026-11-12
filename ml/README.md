@@ -109,6 +109,68 @@ at a time, averages the last four HuBERT base layers, and saves a `.npy` array
 plus a matching index CSV under `ml/results/embeddings/`. The notebook includes
 GPU, Colab, and Kaggle setup and upload instructions.
 
+## Relevance and resume matching
+
+Both public functions are CPU-only and return plain dictionaries. Download the
+compact `all-MiniLM-L6-v2` checkpoint once during setup; runtime loads it from
+the local Hugging Face cache only and reuses it in-process:
+
+```powershell
+python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2', device='cpu')"
+```
+
+The editable [skills catalog](data/skills_catalog.json) contains about 300
+software, data, and soft skills. Review it and adjust phrases to suit your job
+descriptions before deploying the matcher. Resume skill matching uses spaCy's
+blank English tokenizer and `PhraseMatcher`, so it does not need a separate
+spaCy language-model download.
+
+```python
+from ml.features.relevance import relevance_score
+from ml.features.resume_match import match
+from ml.features.rubric_relevance import rubric_relevance
+
+resume = """Data analyst with 3 years of experience.
+Built Python and pandas pipelines; created Power BI dashboards.
+Presented results to product and engineering teams."""
+job_description = """Seeking a data analyst skilled in Python, SQL, pandas,
+Power BI, Tableau, and stakeholder communication."""
+
+print(relevance_score("How have you used data to solve a problem?", resume))
+print(rubric_relevance("How have you used data to solve a problem?", resume))
+print(match(resume, job_description))
+```
+
+Relevance blends sentence similarity with an optional rubric score from 0 to
+100 using `ml/config/relevance_weights.json`. `rubric_relevance` calls the shared
+OpenAI-compatible client at temperature 0. Set `LLM_API_KEY`, `LLM_BASE_URL`,
+and `LLM_MODEL` in the process environment or copy `ml/.env.example` to
+`ml/.env`; the real `.env` file is ignored by git. The 46-pair batch runner
+checkpoints responses to `ml/results/relevance_rubric_cache.csv`, so reruns
+reuse completed rubric calls:
+
+```powershell
+python -m ml.tools.score_relevance_rubric
+```
+
+Relevance calibration uses your labelled question/answer pairs. The provided
+46-row task split fits on the first 40 and evaluates the last 6:
+`ml/data/relevance_labels_template.csv` with labels `0` (off topic), `1` (partly
+relevant), or `2` (relevant). `rubric_score` is optional. Then run:
+
+```powershell
+python -m ml.tools.calibrate_relevance ml\data\relevance_labels.csv --fit-rows 40 --holdout-rows 6
+```
+
+The script writes fitted weights and the train-derived off-topic threshold/cap
+back to the config file. It never invents labels or rubric scores.
+
+Run the focused tests with:
+
+```powershell
+python -m pytest ml\tests\test_relevance.py ml\tests\test_resume_match.py ml\tests\test_calibrate_relevance.py -q
+```
+
 ## Audio extraction
 
 Run the CPU pipeline against a WAV file with:

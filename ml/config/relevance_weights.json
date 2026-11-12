@@ -1,0 +1,15 @@
+{
+  "relevance": {
+    "similarity_weight": 0.07999999999999996,
+    "rubric_weight": 0.92,
+    "similarity_scale": 1.0,
+    "similarity_offset": 0.0,
+    "off_topic_similarity_threshold": 18.84487533569336,
+    "off_topic_score_cap": 13.389039039611816,
+    "calibration_status": "fit on first 40 rows; evaluated on 6 held-out rows"
+  },
+  "resume_match": {
+    "embedding_weight": 0.4,
+    "skills_coverage_weight": 0.6
+  }
+}
