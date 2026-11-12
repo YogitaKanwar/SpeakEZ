@@ -29,7 +29,7 @@ The B4–B10 checkpoint details and verification scope are in the corresponding 
 
 ## Remaining Member A dependencies
 
-Incoming remote ML preparation was merged normally and retained. The tracked feature directory still lacks the audio implementation referenced by its README/tests. Python source ignore exceptions were fixed so it can be delivered. The ML tests currently cannot collect in the Member B environment (`numpy` and `torch` are absent), and missing feature source is an independent blocker. No training/dependency-heavy dataset work was duplicated. Final handoff needs actual CPU-compatible audio extraction, aligned event definitions, repetition units, trained speech/webcam/relevance models, matcher, fusion/explanations, adaptive function and `ml/api.py`.
+Member A's ml/a5-a9 feature work is now merged through origin/main eea972f. Audio extraction, scoring, relevance, resume matching and the shared rubric source are present. The required ml/api.py entry point and its full backend response assembly are still missing. GPU/model/dependency validation remains for the ML environment; the local backend environment does not contain the heavy ML stack. The shared rubric's three pure-Python tests and actual backend-wrapper integration pass without downloading models or making live provider calls.
 
 ## B11 and B12 next steps
 
@@ -39,6 +39,6 @@ B12: reproducible dependency/model manifests and Docker packaging, CPU/int8 reso
 
 ## ML integration revision verification
 
-Backend: 103 passed; shared relevance-rubric delegation and separate structure feedback, offline fallback, explicit real provenance, missing-score nulls and measured skill-state handoff are covered. Local backend requirements are satisfied and pip check reports no conflicts; the teammate ML/GPU environment is unavailable here. Production build passed; five targeted browser checks passed using installed Google Chrome after the bundled headless browser failed to launch. The temporary browser override was removed. No physical camera capture or live LLM/provider inference was performed. Details are recorded in the current handoff.
+104 backend tests plus 3 shared-rubric tests passed (107 total); shared relevance-rubric delegation and separate structure feedback, offline fallback, explicit real provenance, missing-score nulls and measured skill-state handoff are covered. Local backend requirements are satisfied and pip check reports no conflicts; the teammate ML/GPU environment is unavailable here. Production build passed; five targeted browser checks passed using installed Google Chrome after the bundled headless browser failed to launch. The temporary browser override was removed. No physical camera capture or live LLM/provider inference was performed. Details are recorded in the current handoff.
 
-The separate relevance prompt was removed before GitHub publication. The backend now calls the shared rubric through its own provider transport; Member A feature source remains on remote ml/a5-a9 and must be merged before live rubric assessment can run.
+The separate relevance prompt was removed before GitHub publication. The backend now calls the shared rubric through its own provider transport; Member A feature source is now merged from origin/main; live provider configuration and the top-level ml/api.py adapter remain pending.

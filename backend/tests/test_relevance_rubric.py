@@ -56,3 +56,23 @@ def test_missing_shared_rubric_does_not_use_an_independent_prompt(monkeypatch):
     monkeypatch.setitem(sys.modules, "ml.features.rubric_relevance", None)
     monkeypatch.setattr(adapter, "call_json", lambda *args, **kwargs: pytest.fail("Do not invent a rubric prompt"))
     assert adapter.assess_relevance("Question?", "Answer.") is None
+
+
+def test_actual_shared_rubric_accepts_backend_provider_wrapper(monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", "unit-test-placeholder")
+    monkeypatch.setenv("LLM_ENDPOINT", "https://example.invalid/chat/completions")
+    monkeypatch.setenv("LLM_MODEL", "test-model")
+    requests = []
+    def handle(request):
+        payload = json.loads(request.content)
+        requests.append(payload)
+        assert payload["temperature"] == 0
+        assert "Assess all three criteria" in payload["messages"][0]["content"]
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(
+            {"score": 84, "reason": "Direct answer with a specific example."})}}]})
+    original = httpx.Client
+    monkeypatch.setattr(llm.httpx, "Client", lambda **kwargs: original(transport=httpx.MockTransport(handle), **kwargs))
+    result = adapter.assess_relevance("Describe a project.", "I built a dashboard.")
+    assert result.score == 84
+    assert result.reason == "Direct answer with a specific example."
+    assert len(requests) == 1

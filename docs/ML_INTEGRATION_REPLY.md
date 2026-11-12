@@ -1,8 +1,8 @@
 # Member A integration handoff
 
-This is the current Member B contract and supersedes the old B1 provenance freeze in historical checkpoint notes. The shared rubric is available on remote branch `ml/a5-a9` at commit `3be7def`, but its feature modules and `ml/api.py` are not merged into this checkout. Tests use an explicitly synthetic Python processor and HTTP transport, not Member A's trained models. No LLM key, endpoint, or model is configured locally; no live provider has been called.
+This is the current Member B contract and supersedes the old B1 provenance freeze in historical checkpoint notes. Member A's `ml/a5-a9` feature work is now merged through origin/main commit `eea972f`, including the shared rubric, relevance scorer and resume matcher. The top-level `ml/api.py` adapter is still missing. Tests use an explicitly synthetic Python processor and HTTP transport, not Member A's trained models. No LLM key, endpoint, or model is configured locally; no live provider has been called.
 
-Verification: **103 backend tests passed**, production frontend build passed, and **5 targeted browser tests passed using installed Google Chrome** (retry, Topic match/Relevance labels, nullable scores, MediaPipe initialization/revocation and numeric CSV export). The bundled Playwright headless executable could not launch; a temporary Chrome-channel override was used and removed afterward. Camera tests used synthetic devices/features, not human capture data. One upstream Starlette/httpx deprecation warning remains in backend tests.
+Verification after merging Member A's features: **107 tests passed (104 backend tests plus 3 shared-rubric tests)**, production frontend build passed, and **5 targeted browser tests passed using installed Google Chrome** (retry, Topic match/Relevance labels, nullable scores, MediaPipe initialization/revocation and numeric CSV export). The bundled Playwright headless executable could not launch; a temporary Chrome-channel override was used and removed afterward. Camera tests used synthetic devices/features, not human capture data. One upstream Starlette/httpx deprecation warning remains in backend tests.
 
 ## 1. Entry point and exact signature
 
@@ -34,7 +34,7 @@ from ml.features.rubric_relevance import rubric_relevance
 result = rubric_relevance(question, answer, llm=her_wrapper)
 ```
 
-Do not write a separate relevance prompt. The wrapper supplies LLM transport; the shared module owns the rubric. When the LLM is offline, `relevance_score` returns the similarity score labelled `topic_match`. Preserve that basis in the API/UI. The independent relevance prompt has been removed. `backend/relevance_rubric.py` now lazily imports the shared function and supplies `rubric_llm(prompt, *, temperature=0.0)`, matching the remote module contract. The shared result is `{score, reason}`. Until those feature modules are merged, the import fails locally and the rubric remains null; no replacement rubric is generated.
+Do not write a separate relevance prompt. The wrapper supplies LLM transport; the shared module owns the rubric. When the LLM is offline, `relevance_score` returns the similarity score labelled `topic_match`. Preserve that basis in the API/UI. The independent relevance prompt has been removed. `backend/relevance_rubric.py` now lazily imports the shared function and supplies `rubric_llm(prompt, *, temperature=0.0)`, matching the shared module contract. The shared result is `{score, reason}`. The shared feature module is now present after merging the latest main. Missing modules/provider or invalid output still leave the rubric null; no replacement rubric is generated.
 
 `audio_path` is a string path to an existing **16 kHz, mono, signed 16-bit PCM WAV**, not bytes. It remains valid throughout this synchronous call, then the backend deletes both original and normalized audio, including on failure. Do not return the path for later/background processing.
 
@@ -61,16 +61,16 @@ rubric_score = feedback["relevance_rubric_score"]  # float 0..100, or None
 relevance_result = relevance_score(
     metadata["question_text"], transcript, rubric_score=rubric_score
 )
-# Map the actual keys of your returned dict into scores.relevance.
-# Use rubric basis only if relevance_score actually consumed the rubric:
-relevance_basis = "rubric" if rubric_score is not None else "topic_match"
+score = relevance_result["relevance_score"]  # Copy into scores.relevance.
+# Preserve the scorer's declared semantics:
+relevance_basis = "rubric" if relevance_result["score_type"] == "relevance" else "topic_match"
 ```
 
 The callback returns source, prep, star, score (structure assessment), reasons, relevance_rubric_score and relevance_rubric_reason (one line). Its relevance fields must come from the shared `rubric_relevance` function above, through the backend transport wrapper. PREP/STAR assessment remains separate unless the shared rubric explicitly supports combining it. Offline/invalid relevance must leave the rubric null so `relevance_score` can return its `topic_match` fallback. Empty transcript gives unavailable feedback. Repeated callback access for the same transcript is cached within this answer; a different transcript is rejected. Return that same final transcript in speech.transcript. No audio or camera data is sent to the LLM.
 
 The backend attaches the callback result as `content_feedback`; do not manufacture or return your own content_feedback. The feedback page reuses it without another LLM request. `/interview/structure` also supports question_text plus allow_llm; standalone calls default to local-only.
 
-**Remaining integration:** merge Member A's feature implementation from `ml/a5-a9` and implement the actual `ml/api.py` entry point. The backend now calls `rubric_relevance(question, answer, llm=rubric_llm)` and maps score/reason into relevance_rubric_score/relevance_rubric_reason. Backend tests cover shared-function delegation, temperature zero, invalid/offline/missing-module fallback and the processor callback. Full trained/GPU scoring is still unverified.
+**Remaining integration:** implement the actual `ml/api.py` entry point around the now-merged Member A feature modules. The backend now calls `rubric_relevance(question, answer, llm=rubric_llm)` and maps score/reason into relevance_rubric_score/relevance_rubric_reason. Tests cover shared-function delegation, temperature zero, invalid/offline/missing-module fallback, the processor callback, and the actual shared rubric using a mocked provider. Full trained/GPU scoring is still unverified.
 
 ## 3. Exact output and ownership
 
@@ -164,4 +164,4 @@ Raw video stays in the browser and is never recorded/uploaded; exported CSVs con
 
 ## GitHub publication
 
-Before publishing, origin/main advanced to 595f93d (Member A fluency/prosody training scripts). These main-branch updates are preserved. The separate ml/a5-a9 feature branch is not merged automatically; its rubric source was inspected to confirm the injected wrapper contract. Neither API keys nor local databases, recordings, model weights or environments are included.
+During publication, origin/main advanced first to 595f93d (Member A fluency/prosody training scripts), then eea972f (the merged ml/a5-a9 feature branch). Both updates are preserved by a normal merge. The backend/shared-rubric wrapper was verified against the actual merged function using a mocked provider. Neither API keys nor local databases, recordings, model weights or environments are included.
