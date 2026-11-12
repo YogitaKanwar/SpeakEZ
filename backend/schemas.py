@@ -2,6 +2,7 @@ from typing import Annotated, Literal
 import math
 
 from pydantic import BaseModel, Field, model_validator
+from content_feedback import ContentFeedback
 
 PracticeMode = Literal["drill_5", "focus_15", "full_30"]
 
@@ -99,12 +100,12 @@ class Webcam(BaseModel):
 
 
 class Scores(BaseModel):
-    fluency: float = Field(ge=0, le=100)
-    prosody: float = Field(ge=0, le=100)
-    disfluency: float = Field(ge=0, le=100)
-    relevance: float = Field(ge=0, le=100)
-    structure: float = Field(ge=0, le=100)
-    delivery_overall: float = Field(ge=0, le=100)
+    fluency: float | None = Field(ge=0, le=100)
+    prosody: float | None = Field(ge=0, le=100)
+    disfluency: float | None = Field(ge=0, le=100)
+    relevance: float | None = Field(ge=0, le=100)
+    structure: float | None = Field(ge=0, le=100)
+    delivery_overall: float | None = Field(ge=0, le=100)
     eye_contact: float | None = Field(default=None, ge=0, le=100)
     posture: float | None = Field(default=None, ge=0, le=100)
     vocal_assertiveness: float | None = Field(default=None, ge=0, le=100)
@@ -133,10 +134,17 @@ class ScoreResponse(AnswerRecord, Speech):
     explanations: list[Explanation]
     flags: list[str]
     adaptive: Adaptive
-    simulated: Literal[True] = True
+    simulated: bool = Field(default=True, strict=True)
+    relevance_basis: Literal["topic_match", "rubric"] = "topic_match"
+    content_feedback: ContentFeedback | None = None
 
     @model_validator(mode="after")
     def validate_contract_consistency(self):
+        if self.relevance_basis == "rubric" and (
+            self.content_feedback is None or self.content_feedback.source != "llm_assessment"
+            or self.content_feedback.relevance_rubric_score is None or self.scores.relevance is None
+        ):
+            raise ValueError("Rubric relevance requires an available score and validated LLM rubric feedback")
         timed_events = self.words + self.filler_events + self.pause_events
         if self.webcam.away_events:
             timed_events += self.webcam.away_events

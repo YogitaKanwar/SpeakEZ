@@ -8,7 +8,7 @@ from sqlalchemy.exc import IntegrityError
 
 import database as db
 from schemas import PracticeMode, ScoreRequest, ScoreResponse
-from coaching import DrillInput, choose_drill, dashboard_summary
+from coaching import DrillInput, choose_drill, dashboard_summary, rating_source
 
 
 class SessionInput(BaseModel):
@@ -57,6 +57,8 @@ def save_response(response: ScoreResponse, user_id: str, origin="recording", ret
             connection.add(db.RetryLink(after_id=response.answer_id, before_id=retry_of))
         source = "demo" if origin == "sample" else "simulated" if response.simulated else "measured"
         for skill, rating in response.adaptive.skill_ratings.items():
+            if source == "measured" and skill == "relevance" and response.relevance_basis != "rubric":
+                skill = "topic_match"
             existing = connection.get(db.SkillRating, (user_id, skill, source))
             if existing:
                 existing.rating, existing.updated_at = rating, db.now()
@@ -129,7 +131,7 @@ def router_for(score_upload):
             answers = connection.scalars(query.order_by(db.Answer.created_at.desc())).all()
             if camera:
                 answers = [answer for answer in answers if answer.response["webcam"]["enabled"] == (camera == "on")]
-            source = "demo" if demo else "simulated"
+            source = "demo" if demo else rating_source(connection, target_id)
             ratings = connection.scalars(select(db.SkillRating).where(db.SkillRating.user_id == target_id, db.SkillRating.source == source)).all()
             return {"answers": [answer_json(answer) for answer in answers],
                     "sessions": len({answer.session_id for answer in answers}),

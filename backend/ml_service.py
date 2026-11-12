@@ -4,7 +4,7 @@ import importlib
 import sys
 from functools import lru_cache
 from pathlib import Path
-from typing import Protocol
+from typing import Callable, Protocol
 
 from fastapi import HTTPException
 
@@ -14,7 +14,8 @@ from schemas import ScoreRequest, ScoreResponse
 
 
 class AudioProcessor(Protocol):
-    def __call__(self, audio_path: str, *, device: str, compute_type: str, metadata: dict) -> dict: ...
+    def __call__(self, audio_path: str, *, device: str, compute_type: str, metadata: dict,
+                 assess_answer: Callable[[str], dict]) -> dict: ...
 
 
 @lru_cache(maxsize=4)
@@ -36,8 +37,31 @@ def load_processor(specification: str) -> AudioProcessor:
 
 def process_recording(path: Path, duration_sec: float, request: ScoreRequest) -> ScoreResponse:
     processor = load_processor(ML_PROCESSOR)
+    # The ML processor owns transcription. It calls this once after ASR, before
+    # relevance_score. Relevance uses Member A's shared rubric; PREP/STAR is separate.
+    assessment = None
+    assessed_transcript = None
+
+    def assess_answer(transcript: str) -> dict:
+        nonlocal assessment, assessed_transcript
+        from interview import StructureInput, structure
+        from content_feedback import ContentFeedback
+        if assessment is not None:
+            if transcript != assessed_transcript:
+                raise ValueError("Assess only the final transcript once per answer")
+            return assessment.model_dump()
+        assessment = ContentFeedback.model_validate(structure(StructureInput(
+            transcript=transcript, question_text=request.question_text, allow_llm=True)))
+        assessed_transcript = transcript
+        return assessment.model_dump()
+
     try:
-        raw = processor(str(path), device=DEVICE, compute_type=COMPUTE_TYPE, metadata=request.model_dump())
+        raw = processor(str(path), device=DEVICE, compute_type=COMPUTE_TYPE,
+                        metadata=request.model_dump(), assess_answer=assess_answer)
+        if isinstance(raw, dict):
+            if assessment is not None and raw.get("speech", {}).get("transcript") != assessed_transcript:
+                raise ValueError("Assessment must use the returned transcript")
+            raw = {**raw, "content_feedback": assessment.model_dump() if assessment else None}
     except Exception as error:
         raise HTTPException(503, "ML processing failed. Check Member A's callable signature and CPU dependencies; no mock result was substituted.") from error
     report = inspect_audio_output(raw, duration_sec=duration_sec, request=request)

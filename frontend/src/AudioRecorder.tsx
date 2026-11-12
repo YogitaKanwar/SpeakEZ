@@ -27,6 +27,7 @@ type Props = {
 export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyChange, disabled, sessionId, onRecordingStart, onRecordingStop, question = initialQuestion, retryOf, remainingSeconds }: Props) {
   const recordingLimit = Math.min(MAX_SECONDS, Math.max(1, remainingSeconds ?? MAX_SECONDS));
   const [phase, setPhase] = useState<Phase>("idle");
+  const [simulated, setSimulated] = useState(true);
   const [seconds, setSeconds] = useState(0);
   const [level, setLevel] = useState(0);
   const [blob, setBlob] = useState<Blob | null>(null);
@@ -211,7 +212,7 @@ export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyCha
           typeof message?.detail?.message === "string" ? message.detail.message : `Upload failed (${response.status}).`);
       }
       const result = await response.json() as ScoreResponse;
-      if (alive.current) { rememberRecording(result.answer_id, blob); onResult(result); setPhase("submitted"); }
+      if (alive.current) { rememberRecording(result.answer_id, blob); setSimulated(result.simulated); onResult(result); setPhase("submitted"); }
     } catch (cause) {
       if (alive.current) {
         setError(cause instanceof DOMException && cause.name === "AbortError"
@@ -229,11 +230,11 @@ export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyCha
     <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5" aria-labelledby="record-heading">
       <h2 id="record-heading" className="text-lg font-bold">Record your answer</h2>
       <p className="mt-2 font-medium">{question.question_text}</p>
-      <p className="mt-2 text-sm text-slate-600">1–180 seconds · up to 10 MiB. Audio is deleted after processing. Scores are simulated; transcription is unavailable.</p>
+      <p className="mt-2 text-sm text-slate-600">1–180 seconds · up to 10 MiB. Audio is deleted after processing. Results identify simulated scores or model output; unavailable measurements stay empty.</p>
       <div className="mt-4 flex items-center gap-4">
         <span aria-label="Recording timer" className="font-mono">{Math.floor(seconds / 60).toString().padStart(2, "0")}:{Math.floor(seconds % 60).toString().padStart(2, "0")}</span>
         <meter aria-label="Microphone level" min={0} max={100} value={level} className="h-5 w-32" />
-        <span role="status" className="text-sm text-slate-600">{phase === "requesting" ? "Waiting for microphone permission…" : phase === "recording" ? "Recording…" : phase === "submitting" ? "Uploading…" : phase === "submitted" ? "Uploaded · mock feedback below" : phase === "ready" ? "Ready for playback and upload" : "Ready to record"}</span>
+        <span role="status" className="text-sm text-slate-600">{phase === "requesting" ? "Waiting for microphone permission…" : phase === "recording" ? "Recording…" : phase === "submitting" ? "Uploading…" : phase === "submitted" ? (simulated ? "Uploaded · mock feedback below" : "Uploaded · model feedback below") : phase === "ready" ? "Ready for playback and upload" : "Ready to record"}</span>
       </div>
       <div className="mt-4 flex flex-wrap gap-3">
         {phase === "recording" ? (

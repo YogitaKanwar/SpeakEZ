@@ -23,31 +23,15 @@ The report retains 20 issues from the supplied sample: 15 errors and 5 warnings.
 - Speech/pause ratios total about 0.84733, leaving about 15.27% unclassified. Confirm whether other time categories are intentional.
 - Duration, scores, webcam, explanations and adaptive output are absent. The last word at 61.78 seconds does not establish the recording duration. `avg_pause_sec` agrees with the listed pauses; other supplied numbers are within declared numeric ranges. WPM and filler-rate consistency cannot be established without actual duration.
 
-## Proposed callable boundary
+## Current callable boundary
 
-`ML_MODE=mock` remains the default. `ML_MODE=real` is accepted without loading GPU packages. Set:
+The current signature, exact output ownership, nullable scores, real provenance,
+combined LLM relevance/structure callback, skill state, GPU demo launch commands,
+and camera script are documented in [ML_INTEGRATION_REPLY.md](ML_INTEGRATION_REPLY.md).
+The generated pipeline schema is [ml_pipeline_output.schema.json](ml_pipeline_output.schema.json).
 
-```text
-ML_MODE=real
-DEVICE=cpu
-COMPUTE_TYPE=int8
-ML_PROCESSOR=ml.api:process_audio
-```
-
-This callable name/signature is a proposed integration seam, not a claim about Member A's unprovided implementation. Set `ML_PROCESSOR` to the confirmed actual module and export name when available. The loader imports the configured callable lazily and caches it. Member A should load/cache model weights once within their module. The synchronous callable receives:
-
-```python
-def process_audio(audio_path: str, *, device: str, compute_type: str, metadata: dict) -> dict:
-    # Implement with Member A's actual CPU-capable processor; no sample fallback.
-    ...
-```
-
-`audio_path` points to an existing 16 kHz mono PCM WAV. Session/question metadata uses `ScoreRequest`. Return data matching `AudioPipelineOutput`; do not return an unrelated canned fixture. The adapter calls this while the temporary directory is alive, validates the result using decoded duration, then deletes source and normalized files on success or exceptions. Missing module/callable/dependencies, signature errors and invalid/incomplete output produce 503; JSON-only `/api/score` produces 409 in real mode because no recording was supplied. The frontend retains the local recording for retry and shows the server's message. No mock response is substituted in real mode. `/health` reports the requested mode; real model-load time stays `null` because no verified model loader/timing handoff exists.
-
-## Required before real responses can succeed
-
-1. Member A must deliver the actual processing function, confirmed signature, CPU/int8 dependencies/weights and output semantics, with corrected timestamp alignment or explanations for questionable measurements.
-2. The audio-only sample lacks the required scoring, explanations and adaptive modules. Define which missing optional fields can be null; required frozen numeric fields cannot truthfully represent “unavailable”.
-3. The frozen `ScoreResponse.simulated` is `Literal[True]`. Returning real inference as `true` would misrepresent provenance; silently changing this to a boolean would break the freeze. A coordinated schema/frontend change to support real provenance is needed. Until then the real adapter deliberately fails closed with `frozen_provenance_blocker`, even for otherwise complete processing output. This is tested; the frozen schema was not changed.
-
-The current real-mode path is prepared and tested through the actual callable boundary using a test-only Python processor, but it is not claimed as working real ML inference. No new model training, external ML API, resume matcher or LLM integration was started.
+The older B1 freeze has been revised together in Python and TypeScript:
+`simulated` is now boolean, real processing requires explicit false, absent scores
+may be null, and relevance_basis/content_feedback carry the content provenance.
+The strict timestamp/feature validation and no fabricated inference fallback remain.
+Actual Member A inference still requires the unprovided ml/api.py and its models.

@@ -9,7 +9,7 @@ from pydantic import BaseModel, ValidationError
 T = TypeVar("T", bound=BaseModel)
 
 
-def call_json(task: str, data: dict, schema: type[T]) -> T | None:
+def call_json(task: str, data: dict, schema: type[T], *, temperature: float | None = None) -> T | None:
     key = os.getenv("LLM_API_KEY", "")
     endpoint = os.getenv("LLM_ENDPOINT", "")
     model = os.getenv("LLM_MODEL", "")
@@ -21,11 +21,14 @@ def call_json(task: str, data: dict, schema: type[T]) -> T | None:
     for _ in range(2):
         try:
             with httpx.Client(timeout=httpx.Timeout(10, connect=3)) as client:
-                response = client.post(endpoint, headers={"Authorization": f"Bearer {key}"}, json={
+                payload = {
                     "model": model, "messages": [{"role": "system", "content": instruction},
                     {"role": "user", "content": json.dumps(data, ensure_ascii=False)}],
                     "response_format": {"type": "json_object"}, "max_completion_tokens": 2400,
-                })
+                }
+                if temperature is not None:
+                    payload["temperature"] = temperature
+                response = client.post(endpoint, headers={"Authorization": f"Bearer {key}"}, json=payload)
             response.raise_for_status()
             if len(response.content) > 128 * 1024:
                 return None

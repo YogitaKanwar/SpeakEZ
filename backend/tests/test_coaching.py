@@ -80,3 +80,28 @@ def test_demo_ratings_never_change_normal_next_drill(client):
     client.post("/demo/seed", headers=auth)
     after = client.post("/next-drill", headers=auth, json={}).json()
     assert after == before
+
+
+def test_measured_ratings_are_passed_to_next_drill_and_dashboard_without_simulation(client, monkeypatch):
+    auth = headers()
+    session = client.post("/sessions", headers=auth, json={}).json()
+    for simulated, rating in [(True, 15), (False, 82)]:
+        response = score_answer(ScoreRequest(session_id=session["id"], answer_id=str(uuid.uuid4())))
+        response.simulated = simulated
+        response.adaptive.skill_ratings = {"fluency": rating, "relevance": rating - 5}
+        save_response(response, auth["X-User-ID"])
+    received = []
+    module = types.ModuleType("test_measured_adaptive")
+    def next_drill(state, mode):
+        received.append((state, mode))
+        return {"next_skill": "fluency", "difficulty": 3, "question_text": "Describe your project.", "reason": "Measured skill history"}
+    module.next_drill = next_drill
+    monkeypatch.setitem(sys.modules, module.__name__, module)
+    monkeypatch.setenv("ADAPTIVE_PROCESSOR", f"{module.__name__}:next_drill")
+    result = client.post("/next-drill", headers=auth, json={"mode": "focus_15"}).json()
+    assert result["rating_source"] == "measured"
+    assert received == [({"skill_ratings": {"fluency": 82., "topic_match": 77.}, "score_source": "measured"}, "focus_15")]
+    dashboard = client.get("/dashboard", headers=auth).json()
+    assert dashboard["skill_source"] == "measured"
+    assert dashboard["skill_ratings"] == {"fluency": 82, "topic_match": 77}
+    assert all(trend["rubric_relevance"] is None for trend in dashboard["trends"])

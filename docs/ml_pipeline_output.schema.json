@@ -1,0 +1,733 @@
+{
+  "$defs": {
+    "Check": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "present": {
+          "title": "Present",
+          "type": "boolean"
+        },
+        "evidence": {
+          "maxLength": 600,
+          "title": "Evidence",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "present",
+        "evidence"
+      ],
+      "title": "Check",
+      "type": "object"
+    },
+    "ContentFeedback": {
+      "additionalProperties": false,
+      "properties": {
+        "prep": {
+          "items": {
+            "$ref": "#/$defs/Check"
+          },
+          "title": "Prep",
+          "type": "array"
+        },
+        "star": {
+          "items": {
+            "$ref": "#/$defs/Check"
+          },
+          "title": "Star",
+          "type": "array"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Score"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5,
+          "title": "Reasons",
+          "type": "array"
+        },
+        "source": {
+          "enum": [
+            "unavailable",
+            "heuristic_checklist",
+            "llm_assessment"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "relevance_rubric_score": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Relevance Rubric Score"
+        },
+        "relevance_rubric_reason": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Relevance Rubric Reason"
+        }
+      },
+      "required": [
+        "prep",
+        "star",
+        "source"
+      ],
+      "title": "ContentFeedback",
+      "type": "object"
+    },
+    "PipelineAdaptive": {
+      "additionalProperties": false,
+      "properties": {
+        "skill_ratings": {
+          "additionalProperties": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "title": "Skill Ratings",
+          "type": "object"
+        },
+        "next_skill": {
+          "title": "Next Skill",
+          "type": "string"
+        },
+        "next_difficulty": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Next Difficulty",
+          "type": "integer"
+        },
+        "next_question_type": {
+          "title": "Next Question Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "skill_ratings",
+        "next_skill",
+        "next_difficulty",
+        "next_question_type"
+      ],
+      "title": "PipelineAdaptive",
+      "type": "object"
+    },
+    "PipelineEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "number"
+        },
+        "end": {
+          "minimum": 0,
+          "title": "End",
+          "type": "number"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "PipelineEvent",
+      "type": "object"
+    },
+    "PipelineExplanation": {
+      "additionalProperties": false,
+      "properties": {
+        "feature": {
+          "title": "Feature",
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "up",
+            "down"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "impact": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Impact",
+          "type": "number"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "timestamp": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timestamp"
+        }
+      },
+      "required": [
+        "feature",
+        "direction",
+        "impact",
+        "text"
+      ],
+      "title": "PipelineExplanation",
+      "type": "object"
+    },
+    "PipelineFeatures": {
+      "additionalProperties": false,
+      "properties": {
+        "wpm": {
+          "minimum": 0,
+          "title": "Wpm",
+          "type": "number"
+        },
+        "speech_ratio": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Speech Ratio",
+          "type": "number"
+        },
+        "pause_ratio": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Pause Ratio",
+          "type": "number"
+        },
+        "avg_pause_sec": {
+          "minimum": 0,
+          "title": "Avg Pause Sec",
+          "type": "number"
+        },
+        "pitch_mean": {
+          "minimum": 0,
+          "title": "Pitch Mean",
+          "type": "number"
+        },
+        "pitch_std": {
+          "minimum": 0,
+          "title": "Pitch Std",
+          "type": "number"
+        },
+        "energy_std": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Energy Std",
+          "type": "number"
+        },
+        "jitter": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Jitter",
+          "type": "number"
+        },
+        "shimmer": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Shimmer",
+          "type": "number"
+        },
+        "filler_rate": {
+          "minimum": 0,
+          "title": "Filler Rate",
+          "type": "number"
+        },
+        "repetition_rate": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Repetition Rate",
+          "type": "number"
+        }
+      },
+      "required": [
+        "wpm",
+        "speech_ratio",
+        "pause_ratio",
+        "avg_pause_sec",
+        "pitch_mean",
+        "pitch_std",
+        "energy_std",
+        "jitter",
+        "shimmer",
+        "filler_rate",
+        "repetition_rate"
+      ],
+      "title": "PipelineFeatures",
+      "type": "object"
+    },
+    "PipelineScores": {
+      "additionalProperties": false,
+      "properties": {
+        "fluency": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Fluency"
+        },
+        "prosody": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Prosody"
+        },
+        "disfluency": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Disfluency"
+        },
+        "relevance": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Relevance"
+        },
+        "structure": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Structure"
+        },
+        "delivery_overall": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Delivery Overall"
+        },
+        "eye_contact": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Eye Contact"
+        },
+        "posture": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Posture"
+        },
+        "vocal_assertiveness": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vocal Assertiveness"
+        },
+        "vocal_energy": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vocal Energy"
+        }
+      },
+      "required": [
+        "fluency",
+        "prosody",
+        "disfluency",
+        "relevance",
+        "structure",
+        "delivery_overall"
+      ],
+      "title": "PipelineScores",
+      "type": "object"
+    },
+    "PipelineSpeech": {
+      "additionalProperties": false,
+      "properties": {
+        "transcript": {
+          "title": "Transcript",
+          "type": "string"
+        },
+        "words": {
+          "items": {
+            "$ref": "#/$defs/PipelineWord"
+          },
+          "title": "Words",
+          "type": "array"
+        },
+        "filler_events": {
+          "items": {
+            "$ref": "#/$defs/PipelineWord"
+          },
+          "title": "Filler Events",
+          "type": "array"
+        },
+        "pause_events": {
+          "items": {
+            "$ref": "#/$defs/PipelineEvent"
+          },
+          "title": "Pause Events",
+          "type": "array"
+        }
+      },
+      "required": [
+        "transcript",
+        "words",
+        "filler_events",
+        "pause_events"
+      ],
+      "title": "PipelineSpeech",
+      "type": "object"
+    },
+    "PipelineWebcam": {
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "gaze_ratio": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gaze Ratio"
+        },
+        "head_pose_var": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Head Pose Var"
+        },
+        "posture_score": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Posture Score"
+        },
+        "away_events": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/TimedEvent"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Away Events"
+        },
+        "slouch_events": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/TimedEvent"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Slouch Events"
+        }
+      },
+      "required": [
+        "enabled"
+      ],
+      "title": "PipelineWebcam",
+      "type": "object"
+    },
+    "PipelineWord": {
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "number"
+        },
+        "end": {
+          "minimum": 0,
+          "title": "End",
+          "type": "number"
+        },
+        "word": {
+          "minLength": 1,
+          "title": "Word",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "word"
+      ],
+      "title": "PipelineWord",
+      "type": "object"
+    },
+    "TimedEvent": {
+      "properties": {
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "number"
+        },
+        "end": {
+          "exclusiveMinimum": 0,
+          "title": "End",
+          "type": "number"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "TimedEvent",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "speech": {
+      "$ref": "#/$defs/PipelineSpeech"
+    },
+    "audio_features": {
+      "$ref": "#/$defs/PipelineFeatures"
+    },
+    "duration_sec": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Duration Sec"
+    },
+    "scores": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PipelineScores"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "webcam": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PipelineWebcam"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "explanations": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/PipelineExplanation"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Explanations"
+    },
+    "adaptive": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PipelineAdaptive"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "flags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Flags",
+      "type": "array"
+    },
+    "simulated": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Simulated"
+    },
+    "relevance_basis": {
+      "default": "topic_match",
+      "enum": [
+        "topic_match",
+        "rubric"
+      ],
+      "title": "Relevance Basis",
+      "type": "string"
+    },
+    "content_feedback": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ContentFeedback"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "speech",
+    "audio_features"
+  ],
+  "title": "AudioPipelineOutput",
+  "type": "object"
+}

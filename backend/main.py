@@ -24,7 +24,7 @@ async def lifespan(app):
 app = FastAPI(
     lifespan=lifespan,
     title="SpeakEZ API",
-    description="B1 development API; scoring responses are simulated.",
+    description="Communication coaching API with explicit simulated or real score provenance.",
     version="0.1.0",
 )
 
@@ -51,7 +51,7 @@ def health() -> dict[str, object]:
         "ml_mode": ML_MODE,
         "device": DEVICE,
         "model_load_time_ms": 0.0 if ML_MODE == "mock" else None,
-        "inference_status": "simulated" if ML_MODE == "mock" else "requires_member_a_and_contract_provenance_update",
+        "inference_status": "simulated" if ML_MODE == "mock" else "requires_configured_member_a_processor",
     }
 
 

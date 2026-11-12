@@ -34,12 +34,12 @@ export interface ScoreResponse {
     slouch_events: { start: number; end: number }[] | null;
   };
   scores: {
-    fluency: number;
-    prosody: number;
-    disfluency: number;
-    relevance: number;
-    structure: number;
-    delivery_overall: number;
+    fluency: number | null;
+    prosody: number | null;
+    disfluency: number | null;
+    relevance: number | null;
+    structure: number | null;
+    delivery_overall: number | null;
     eye_contact: number | null;
     posture: number | null;
     vocal_assertiveness: number | null;
@@ -59,5 +59,17 @@ export interface ScoreResponse {
     next_difficulty: number;
     next_question_type: string;
   };
-  simulated: true;
+  simulated: boolean;
+  relevance_basis?: "topic_match" | "rubric";
+  content_feedback?: ContentFeedback | null;
 }
+
+export type ContentFeedback = {
+  source: string;
+  prep: { name: string; present: boolean; evidence: string }[];
+  star: { name: string; present: boolean; evidence: string }[];
+  score: number | null;
+  reasons: string[];
+  relevance_rubric_score?: number | null;
+  relevance_rubric_reason?: string | null;
+};

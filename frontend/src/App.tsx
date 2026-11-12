@@ -117,7 +117,7 @@ function Shell() {
             <section className={`${card} max-w-4xl`}>
               <p className="text-sm font-bold uppercase tracking-widest text-accent">Practice with purpose</p>
               <h1 className="mt-4 text-4xl font-bold leading-tight sm:text-5xl">Make your next answer your best one.</h1>
-              <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">Practise out loud, replay your answer, and explore clear feedback. Recording is real; coaching scores are currently simulated.</p>
+              <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">Practise out loud, replay your answer, and explore clear feedback. Record your answer and review clearly labelled feedback. Demo scores are simulated.</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <button type="button" className={button} onClick={() => start("drill_5")}>5-minute Daily Drill</button>
                 <Link to="/modes" className="rounded-xl border border-accent px-5 py-3 font-semibold text-accent" onClick={() => setDraftCamera(false)}>Start Practice</Link>
@@ -162,8 +162,8 @@ function Shell() {
             <h1 className="text-3xl font-bold">Privacy</h1>
             <p>Audio is captured only after microphone permission and Start recording. It leaves the browser only when you submit. The backend converts it locally and deletes the uploaded and converted files after processing, including on errors.</p>
             <p>Video never leaves the browser and is never recorded. Camera consent is optional and applies to the current session only; turn it off at any time in Session. Face and pose landmarks run locally. Only summary metrics and timestamped events are uploaded with audio. Browser estimates use a rule-based fallback until a compatible trained classifier is loaded.</p>
-            <p>Scores and audio features are simulated. Newly recorded audio has no transcript because transcription is not connected yet.</p>
-            <p>If an LLM provider is configured, question generation, requested follow-ups and numerical comparison tips may be sent to it. Resume tailoring requires the separate opt-in checkbox. Automatic structure checklists stay local.</p>
+            <p>Mock mode returns simulated scores and no recording transcript. Real mode requires the installed ML processor; feedback identifies its source and unavailable measurements.</p>
+            <p>If an LLM provider is configured, question generation, requested follow-ups, question/answer text for structure and relevance rubrics, and numerical comparison tips may be sent to it. Resume tailoring requires the separate opt-in checkbox. Without a configured provider, structure checklists stay local and no rubric score is invented.</p>
             <p>Feedback and skill ratings are saved in a local SQLite database under a random anonymous browser identity. Your anonymous identifier and theme preference are saved in browser storage. Resume drafts stay in this tab unless you explicitly consent to saving them. Raw audio is deleted after processing; replay uses only the browser's temporary copy.</p>
             <button type="button" className="rounded-xl border border-accent px-5 py-3 font-semibold text-accent" onClick={() => { clearRecordings(); setResultState(null); setResume(""); setJob(""); setWebcamEnabled(false); setDraftCamera(false); setSessionKey((key) => key + 1); }}>Clear this tab's practice data</button>
           </section>} />
@@ -171,7 +171,7 @@ function Shell() {
           <Route path="/capture" element={<Capture />} />
         </Routes>
       </main>
-      <footer className="mx-auto max-w-6xl px-5 pb-8 text-sm text-slate-600 sm:px-8">SpeakEZ · Real recording, simulated coaching · <Link to="/privacy" className="underline">Privacy details</Link></footer>
+      <footer className="mx-auto max-w-6xl px-5 pb-8 text-sm text-slate-600 sm:px-8">SpeakEZ · Real recording, clearly labelled coaching · <Link to="/privacy" className="underline">Privacy details</Link></footer>
     </div>
   );
 }

@@ -114,12 +114,24 @@ def test_camera_consent_mismatch_blocks_fixture_mapping():
     assert "camera_consent_mismatch" in codes(report)
 
 
-def test_real_output_is_not_mislabelled_as_simulated():
+def test_real_output_preserves_real_provenance_and_unavailable_scores():
     raw = complete_fixture()
     raw["simulated"] = False
+    raw["scores"]["structure"] = None
+    report = inspect_audio_output(raw, request=ScoreRequest())
+    assert report.response is not None, report.issues
+    assert report.response.simulated is False
+    assert report.response.scores.structure is None
+    assert report.response.relevance_basis == "topic_match"
+
+
+@pytest.mark.parametrize("provenance", [None, True])
+def test_real_output_requires_explicit_false_provenance(provenance):
+    raw = complete_fixture()
+    raw["simulated"] = provenance
     report = inspect_audio_output(raw, request=ScoreRequest())
     assert report.response is None
-    assert "frozen_provenance_blocker" in codes(report)
+    assert "real_provenance_required" in codes(report)
 
 
 def test_absent_ml_module_returns_503_and_audio_is_deleted(monkeypatch, tmp_path):
@@ -142,7 +154,8 @@ def test_real_callable_receives_normalized_audio_cpu_int8_and_metadata(monkeypat
     seen = []
     module = types.ModuleType("member_a_test_processor")
 
-    def process_audio(audio_path, *, device, compute_type, metadata):
+    def process_audio(audio_path, *, device, compute_type, metadata, assess_answer):
+        assert callable(assess_answer)
         with wave.open(audio_path) as source:
             seen.append((Path(audio_path), device, compute_type, metadata,
                          source.getframerate(), source.getnchannels()))
@@ -161,7 +174,7 @@ def test_real_callable_receives_normalized_audio_cpu_int8_and_metadata(monkeypat
                                data={"metadata": json.dumps({"answer_id": "actual-audio"})})
     assert response.status_code == 503
     assert response.json()["detail"]["unavailable"] == ["scores", "webcam", "explanations", "adaptive"]
-    assert any(issue["code"] == "frozen_provenance_blocker" for issue in response.json()["detail"]["issues"])
+    assert any(issue["code"] == "real_provenance_required" for issue in response.json()["detail"]["issues"])
     path, device, compute, metadata, rate, channels = seen[0]
     assert (device, compute, rate, channels) == ("cpu", "int8", 16000, 1)
     assert metadata["answer_id"] == "actual-audio"
@@ -196,6 +209,63 @@ def test_real_processor_failure_returns_503_and_removes_audio(monkeypatch):
     assert response.status_code == 503
     assert "no mock result was substituted" in response.json()["detail"]
     assert paths and not paths[0].exists()
+
+
+@pytest.mark.parametrize("online", [False, True])
+def test_content_callback_hands_rubric_to_processor_once_and_reuses_feedback(monkeypatch, online):
+    import interview
+    from content_feedback import Structure
+    from relevance_rubric import RubricResult
+    from test_interview import rubric_output
+    calls, paths, rubric_inputs = [], [], []
+    def assess(task, data, schema):
+        calls.append(data)
+        return Structure.model_validate({key: value for key, value in rubric_output().items() if not key.startswith("relevance_")}) if online else None
+    monkeypatch.setattr(interview, "call_json", assess)
+    monkeypatch.setattr(interview, "assess_relevance", lambda question, answer: RubricResult(score=84, reason="Direct example.") if online else None)
+    module = types.ModuleType(f"member_a_content_test_{online}")
+    def process_audio(audio_path, *, device, compute_type, metadata, assess_answer):
+        paths.append(Path(audio_path))
+        transcript = "I built a dashboard"
+        assessment = assess_answer(transcript)
+        assert assess_answer(transcript) == assessment  # Repeated access reuses the content assessment.
+        # This is the exact bridge Member A must implement around relevance_score.
+        def relevance_score(question, answer, rubric_score=None):
+            rubric_inputs.append((question, answer, rubric_score))
+            return {"test_score": 72 if rubric_score is None else rubric_score}
+        matched = relevance_score(metadata["question_text"], transcript, rubric_score=assessment["relevance_rubric_score"])
+        raw = complete_fixture()
+        raw.update(duration_sec=1.25, simulated=False,
+                   speech={"transcript": transcript, "words": [
+                       {"word": "I", "start": 0., "end": .2}, {"word": "built", "start": .2, "end": .4},
+                       {"word": "a", "start": .4, "end": .5}, {"word": "dashboard", "start": .5, "end": 1.}],
+                       "filler_events": [], "pause_events": []},
+                   explanations=[], relevance_basis="rubric" if online else "topic_match")
+        raw["scores"].update(relevance=matched["test_score"], structure=assessment["score"])
+        return raw
+    module.process_audio = process_audio
+    monkeypatch.setitem(sys.modules, module.__name__, module)
+    monkeypatch.setattr(main, "ML_MODE", "real")
+    monkeypatch.setattr(ml_service, "ML_PROCESSOR", f"{module.__name__}:process_audio")
+    with TestClient(main.app) as client:
+        response = client.post("/api/audio/score", files={"audio": ("answer.wav", wav_bytes(), "audio/wav")},
+                               data={"metadata": json.dumps({"question_text": "Describe a project."})})
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["simulated"] is False
+    assert result["relevance_basis"] == ("rubric" if online else "topic_match")
+    assert result["content_feedback"]["relevance_rubric_score"] == (84 if online else None)
+    assert rubric_inputs == [("Describe a project.", "I built a dashboard", 84 if online else None)]
+    assert len(calls) == 1
+    assert not paths[0].exists()
+
+
+def test_rubric_label_cannot_be_claimed_without_validated_feedback():
+    raw = complete_fixture()
+    raw.update(simulated=False, relevance_basis="rubric")
+    report = inspect_audio_output(raw, request=ScoreRequest())
+    assert report.response is None
+    assert "contract_violation" in codes(report)
 
 
 @pytest.mark.parametrize("field,value", [("head_pose_var", float("inf")), ("unknown_camera_field", 1.0)])

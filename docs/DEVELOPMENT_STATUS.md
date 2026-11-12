@@ -15,9 +15,9 @@ This status supersedes the historical B2/B3 checkpoint notes. B1–B10 Member B 
 | B9 | Typed adaptive seam, labelled weakest-skill fallback, stable mode deadline, same-question retry and persisted comparisons; simulated deltas are not real improvement |
 | B10 | Persisted trends/radar/history, duration/count/streak, camera filters and isolated idempotent twelve-session demo profile |
 
-The B4–B10 checkpoint details and verification scope are in the corresponding `docs/B*_*.md` files. The UTF-16 fixture remains data only and is never assigned as the transcript of a newly recorded answer. The frozen real-provenance issue is still deliberately blocked rather than mislabeled.
+The B4–B10 checkpoint details and verification scope are in the corresponding `docs/B*_*.md` files. The UTF-16 fixture remains data only and is never assigned as the transcript of a newly recorded answer. The coordinated real-provenance revision now supports explicit simulated=false, nullable missing scores and Topic match/rubric Relevance provenance. See [the current integration handoff](ML_INTEGRATION_REPLY.md); actual Member A modules and live-provider verification remain pending.
 
-## Final verification
+## Historical B10 verification
 
 - Member B backend: **88 passed**, one upstream Starlette/httpx deprecation warning. Command: `backend/.venv/Scripts/python.exe -m pytest -q backend/tests --basetemp=.pytest_cache/final-camera --tb=short`.
 - Browser: **24 passed** in the final complete `npm run test:e2e` run. This includes native MediaRecorder recording/playback/upload, reload-safe database feedback, question progression/follow-up, resume flow, retry, dashboard/demo filters, mode/deadline consistency, permissions, local MediaPipe initialization and responsive themes.
@@ -33,6 +33,12 @@ Incoming remote ML preparation was merged normally and retained. The tracked fea
 
 ## B11 and B12 next steps
 
-B11: production identity/authentication, rate/concurrency limits, full user-data deletion/retention controls, isolated/time-bounded PDF and inference workers, model provenance schema coordination, silence/non-English warnings from actual analysis, and physical Chrome/Edge camera/microphone/noisy-room/headset/UX validation. Anonymous UUID ownership is a local prototype identity, not production authentication. Verify camera calibration, classifier accuracy and fairness with real consenting subjects.
+B11: production identity/authentication, rate/concurrency limits, full user-data deletion/retention controls, isolated/time-bounded PDF and inference workers, model version provenance, silence/non-English warnings from actual analysis, and physical Chrome/Edge camera/microphone/noisy-room/headset/UX validation. Anonymous UUID ownership is a local prototype identity, not production authentication. Verify camera calibration, classifier accuracy and fairness with real consenting subjects.
 
 B12: reproducible dependency/model manifests and Docker packaging, CPU/int8 resource measurement, HTTPS/proxy configuration, health/readiness based on actual loaded models, deployment approval, monitoring and demo materials. No production service was deployed during this task.
+
+## ML integration revision verification
+
+Backend: 103 passed; shared relevance-rubric delegation and separate structure feedback, offline fallback, explicit real provenance, missing-score nulls and measured skill-state handoff are covered. Local backend requirements are satisfied and pip check reports no conflicts; the teammate ML/GPU environment is unavailable here. Production build passed; five targeted browser checks passed using installed Google Chrome after the bundled headless browser failed to launch. The temporary browser override was removed. No physical camera capture or live LLM/provider inference was performed. Details are recorded in the current handoff.
+
+The separate relevance prompt was removed before GitHub publication. The backend now calls the shared rubric through its own provider transport; Member A feature source remains on remote ml/a5-a9 and must be merged before live rubric assessment can run.

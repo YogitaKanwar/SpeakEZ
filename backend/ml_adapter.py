@@ -9,6 +9,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from schemas import Adaptive, AudioFeatures, Explanation, ScoreRequest, ScoreResponse, Scores, Webcam
+from content_feedback import ContentFeedback
 
 
 class StrictModel(BaseModel):
@@ -63,6 +64,8 @@ class AudioPipelineOutput(StrictModel):
     adaptive: PipelineAdaptive | None = None
     flags: list[str] = Field(default_factory=list)
     simulated: bool | None = None
+    relevance_basis: Literal["topic_match", "rubric"] = "topic_match"
+    content_feedback: ContentFeedback | None = None
 
 
 class Issue(StrictModel):
@@ -179,17 +182,17 @@ def inspect_audio_output(raw: dict, *, duration_sec: float | None = None,
             add("unavailable_field", field, "Not supplied; no substitute value was generated.")
     if fixture:
         add("fixture_only", "simulated", "Loaded JSON is sample data, not executable inference.", "warning")
-    else:
-        # B1 froze simulated as Literal[True]. Do not silently relax it or label real ML as simulated.
-        add("frozen_provenance_blocker", "simulated",
-            "Real inference cannot be represented by the frozen simulated=true contract. A coordinated contract revision is required.")
+    elif source.simulated is not False:
+        add("real_provenance_required", "simulated", "Real processing must explicitly return simulated=false; missing or simulated provenance is rejected.")
 
     if request is not None and not any(issue.severity == "error" for issue in report.issues):
         payload = request.model_dump(exclude={"webcam_enabled", "webcam_metrics", "retry_of"})
         payload.update(speech.model_dump(), duration_sec=duration, audio_features=features.model_dump(),
                        scores=source.scores.model_dump(), webcam=source.webcam.model_dump(),
                        explanations=[item.model_dump() for item in source.explanations],
-                       adaptive=source.adaptive.model_dump(), flags=source.flags + [item.code for item in report.issues], simulated=True)
+                       adaptive=source.adaptive.model_dump(), flags=source.flags + [item.code for item in report.issues],
+                       simulated=True if fixture else False, relevance_basis=source.relevance_basis,
+                       content_feedback=source.content_feedback)
         try:
             report.response = ScoreResponse.model_validate(payload)
             if report.response.webcam.enabled != request.webcam_enabled:

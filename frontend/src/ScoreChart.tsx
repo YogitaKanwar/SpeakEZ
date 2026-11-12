@@ -9,7 +9,7 @@ import {
 } from "recharts";
 
 interface ScoreChartProps {
-  data: { name: string; score: number }[];
+  data: { name: string; score: number | null }[];
 }
 
 export default function ScoreChart({ data }: ScoreChartProps) {

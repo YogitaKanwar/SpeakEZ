@@ -35,6 +35,8 @@ def test_mock_answer_has_complete_contract_and_valid_timestamps():
         "flags",
         "adaptive",
         "simulated",
+        "relevance_basis",
+        "content_feedback",
     } == data.keys()
     assert {
         "fluency",

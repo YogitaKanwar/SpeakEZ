@@ -17,7 +17,7 @@ from schemas import PracticeMode, ScoreRequest
 
 class DrillInput(BaseModel):
     mode: PracticeMode = "drill_5"
-    source: Literal["simulated", "measured"] = "simulated"
+    source: Literal["auto", "simulated", "measured"] = "auto"
 
 
 class DrillDecision(BaseModel):
@@ -36,21 +36,30 @@ class ComparisonTip(BaseModel):
     tip: str = Field(min_length=1, max_length=600)
 
 
+def rating_source(connection, user_id: str, requested: str = "auto") -> str:
+    if requested != "auto":
+        return requested
+    measured = connection.scalar(select(db.SkillRating.skill).where(
+        db.SkillRating.user_id == user_id, db.SkillRating.source == "measured").limit(1))
+    return "measured" if measured is not None else "simulated"
+
+
 def choose_drill(user_id: str, body: DrillInput):
     with db.connection() as connection:
-        ratings = connection.scalars(select(db.SkillRating).where(db.SkillRating.user_id == user_id, db.SkillRating.source == body.source)).all()
-        state = {"skill_ratings": {item.skill: item.rating for item in ratings}, "score_source": body.source}
+        source = rating_source(connection, user_id, body.source)
+        ratings = connection.scalars(select(db.SkillRating).where(db.SkillRating.user_id == user_id, db.SkillRating.source == source)).all()
+        state = {"skill_ratings": {item.skill: item.rating for item in ratings}, "score_source": source}
     try:
         function = cast(AdaptiveProcessor, load_processor(os.getenv("ADAPTIVE_PROCESSOR", "ml.api:next_drill")))
         decision = DrillDecision.model_validate(function(state, body.mode))
-        return {**decision.model_dump(), "source": "member_a_adaptive", "rating_source": body.source}
+        return {**decision.model_dump(), "source": "member_a_adaptive", "rating_source": source}
     except Exception:
         skill = min(ratings, key=lambda item: (item.rating, item.skill)).skill if ratings else "self_introduction"
-        mapping = {"concise_delivery": "fluency", "evidence_and_impact": "structure"}
+        mapping = {"concise_delivery": "fluency", "evidence_and_impact": "structure", "topic_match": "relevance"}
         question = bank_questions(QuestionInput(count=1, difficulty=2, target_skill=mapping.get(skill, skill)))[0]
         return {"next_skill": skill, "difficulty": 2, "question_text": question.question_text,
-                "source": "deterministic_fallback", "rating_source": body.source,
-                "reason": f"Working on {skill.replace('_', ' ')}: lowest available {body.source} rating." if ratings else "No skill history yet; start with an introduction."}
+                "source": "deterministic_fallback", "rating_source": source,
+                "reason": f"Working on {skill.replace('_', ' ')}: lowest available {source} rating." if ratings else "No skill history yet; start with an introduction."}
 
 
 def dashboard_summary(answers, ratings, demo=False):
@@ -63,7 +72,10 @@ def dashboard_summary(answers, ratings, demo=False):
         streak += 1; cursor -= timedelta(days=1)
     return {"streak": streak, "streak_timezone": "UTC", "demo_seconds": sum(answer.response["duration_sec"] for answer in answers if answer.origin == "sample"),
             "weakest_skills": [{"skill": item.skill, "rating": item.rating} for item in sorted(ratings, key=lambda item: (item.rating, item.skill))[:3]],
-            "trends": [{"answer_id": answer.id, "created_at": answer.created_at, **answer.response["scores"]} for answer in chronological], "demo_view": demo}
+            "trends": [{"answer_id": answer.id, "created_at": answer.created_at, **answer.response["scores"],
+                        "topic_match": answer.response["scores"]["relevance"] if answer.response.get("relevance_basis", "topic_match") == "topic_match" else None,
+                        "rubric_relevance": answer.response["scores"]["relevance"] if answer.response.get("relevance_basis") == "rubric" else None}
+                       for answer in chronological], "demo_view": demo}
 
 
 router = APIRouter()
@@ -81,10 +93,15 @@ def compare(before_id: str, after_id: str, x_user_id: str | None = Header(defaul
         if before.response["question_text"] != after.response["question_text"]:
             raise HTTPException(422, "Compare answers to the same question.")
         deltas = {skill: round(after.response["scores"][skill] - value, 2) for skill, value in before.response["scores"].items() if value is not None and after.response["scores"].get(skill) is not None}
+        before_basis = before.response.get("relevance_basis", "topic_match")
+        after_basis = after.response.get("relevance_basis", "topic_match")
+        if before_basis != after_basis:
+            deltas.pop("relevance", None)
         simulated = before.response["simulated"] or after.response["simulated"]
         output = {"before_id": before_id, "after_id": after_id, "deltas": deltas,
                   "before_scores": before.response["scores"], "after_scores": after.response["scores"], "simulated": simulated,
-                  "tip": "These displayed scores are simulated; they cannot establish an improvement in your voice. Review the recordings and practise a clearer structure.",
+                  "relevance_basis": after_basis, "relevance_comparable": before_basis == after_basis,
+                  "tip": "These displayed scores are simulated; they cannot establish an improvement in your voice. Review the recordings and practise a clearer structure." if simulated else "Review the score differences alongside both recordings and their evidence.",
                   "tip_source": "deterministic_fallback"}
     generated = call_json("Describe only displayed numerical differences; simulation cannot prove actual speech improvement", {"deltas": deltas, "simulated": simulated}, ComparisonTip)
     if generated:
