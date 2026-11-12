@@ -1,0 +1,379 @@
+{
+  "speech": {
+    "transcript": "Hello, my name is Boomekha. I am in third year BTECH CAC. My specialization is data science. I want a job in data analysts. I have created projects in data, power BI and Tablu I am also comfortable in control versions I also am very interested in software engineering and system design I also know Docker for kubernetes yes i am actually looking for internship",
+    "words": [
+      {
+        "word": "Hello,",
+        "start": 1.8,
+        "end": 2.16
+      },
+      {
+        "word": "my",
+        "start": 2.36,
+        "end": 2.56
+      },
+      {
+        "word": "name",
+        "start": 2.56,
+        "end": 2.84
+      },
+      {
+        "word": "is",
+        "start": 2.84,
+        "end": 2.9
+      },
+      {
+        "word": "Boomekha.",
+        "start": 3.6,
+        "end": 3.92
+      },
+      {
+        "word": "I",
+        "start": 3.98,
+        "end": 4.1
+      },
+      {
+        "word": "year",
+        "start": 5.0,
+        "end": 5.2
+      },
+      {
+        "word": "BTECH",
+        "start": 5.7,
+        "end": 5.96
+      },
+      {
+        "word": "CAC.",
+        "start": 5.96,
+        "end": 6.62
+      },
+      {
+        "word": "My",
+        "start": 8.5,
+        "end": 8.78
+      },
+      {
+        "word": "specialization",
+        "start": 8.78,
+        "end": 10.02
+      },
+      {
+        "word": "is",
+        "start": 10.02,
+        "end": 10.38
+      },
+      {
+        "word": "data",
+        "start": 10.38,
+        "end": 10.82
+      },
+      {
+        "word": "science.",
+        "start": 10.82,
+        "end": 11.44
+      },
+      {
+        "word": "I",
+        "start": 12.38,
+        "end": 13.44
+      },
+      {
+        "word": "want",
+        "start": 13.44,
+        "end": 14.06
+      },
+      {
+        "word": "a",
+        "start": 14.06,
+        "end": 14.62
+      },
+      {
+        "word": "job",
+        "start": 15.0,
+        "end": 16.1
+      },
+      {
+        "word": "in",
+        "start": 16.1,
+        "end": 16.62
+      },
+      {
+        "word": "data",
+        "start": 16.62,
+        "end": 17.18
+      },
+      {
+        "word": "analysts.",
+        "start": 17.18,
+        "end": 17.82
+      },
+      {
+        "word": "I",
+        "start": 19.3,
+        "end": 19.5
+      },
+      {
+        "word": "have",
+        "start": 19.5,
+        "end": 19.74
+      },
+      {
+        "word": "created",
+        "start": 19.74,
+        "end": 20.28
+      },
+      {
+        "word": "projects",
+        "start": 20.28,
+        "end": 21.14
+      },
+      {
+        "word": "in",
+        "start": 21.14,
+        "end": 21.6
+      },
+      {
+        "word": "data,",
+        "start": 22.24,
+        "end": 22.88
+      },
+      {
+        "word": "power",
+        "start": 23.5,
+        "end": 23.84
+      },
+      {
+        "word": "BI",
+        "start": 23.84,
+        "end": 24.36
+      },
+      {
+        "word": "and",
+        "start": 25.2,
+        "end": 25.66
+      },
+      {
+        "word": "Tablu",
+        "start": 27.4,
+        "end": 28.12
+      },
+      {
+        "word": "I",
+        "start": 29.1,
+        "end": 29.7
+      },
+      {
+        "word": "am",
+        "start": 30.06,
+        "end": 30.42
+      },
+      {
+        "word": "also",
+        "start": 30.42,
+        "end": 30.86
+      },
+      {
+        "word": "comfortable",
+        "start": 30.86,
+        "end": 31.54
+      },
+      {
+        "word": "in",
+        "start": 31.54,
+        "end": 32.22
+      },
+      {
+        "word": "control",
+        "start": 32.9,
+        "end": 33.46
+      },
+      {
+        "word": "versions",
+        "start": 33.46,
+        "end": 34.22
+      },
+      {
+        "word": "I",
+        "start": 34.22,
+        "end": 34.9
+      },
+      {
+        "word": "also",
+        "start": 39.26,
+        "end": 39.82
+      },
+      {
+        "word": "am",
+        "start": 40.5,
+        "end": 40.92
+      },
+      {
+        "word": "very",
+        "start": 40.92,
+        "end": 41.32
+      },
+      {
+        "word": "interested",
+        "start": 41.32,
+        "end": 42.0
+      },
+      {
+        "word": "in",
+        "start": 42.0,
+        "end": 42.58
+      },
+      {
+        "word": "software",
+        "start": 43.2,
+        "end": 43.6
+      },
+      {
+        "word": "engineering",
+        "start": 44.47,
+        "end": 45.39
+      },
+      {
+        "word": "and",
+        "start": 45.39,
+        "end": 46.2
+      },
+      {
+        "word": "system",
+        "start": 46.94,
+        "end": 47.46
+      },
+      {
+        "word": "design",
+        "start": 47.46,
+        "end": 48.02
+      },
+      {
+        "word": "I",
+        "start": 48.02,
+        "end": 48.3
+      },
+      {
+        "word": "also",
+        "start": 48.9,
+        "end": 49.34
+      },
+      {
+        "word": "know",
+        "start": 49.34,
+        "end": 49.86
+      },
+      {
+        "word": "Docker",
+        "start": 50.4,
+        "end": 51.5
+      },
+      {
+        "word": "for",
+        "start": 51.5,
+        "end": 51.8
+      },
+      {
+        "word": "kubernetes",
+        "start": 52.4,
+        "end": 53.84
+      },
+      {
+        "word": "yes",
+        "start": 53.84,
+        "end": 54.4
+      },
+      {
+        "word": "i",
+        "start": 59.04,
+        "end": 59.4
+      },
+      {
+        "word": "am",
+        "start": 59.4,
+        "end": 59.56
+      },
+      {
+        "word": "actually",
+        "start": 59.56,
+        "end": 60.06
+      },
+      {
+        "word": "looking",
+        "start": 60.06,
+        "end": 60.6
+      },
+      {
+        "word": "for",
+        "start": 60.6,
+        "end": 61.08
+      },
+      {
+        "word": "internship",
+        "start": 61.08,
+        "end": 61.52
+      }
+    ],
+    "filler_events": [
+      {
+        "word": "actually",
+        "start": 59.56,
+        "end": 60.06
+      }
+    ],
+    "pause_events": [
+      {
+        "start": 2.9,
+        "end": 3.6
+      },
+      {
+        "start": 4.1,
+        "end": 5.0
+      },
+      {
+        "start": 6.62,
+        "end": 8.23
+      },
+      {
+        "start": 11.44,
+        "end": 12.38
+      },
+      {
+        "start": 17.82,
+        "end": 19.3
+      },
+      {
+        "start": 25.66,
+        "end": 27.4
+      },
+      {
+        "start": 28.4,
+        "end": 29.1
+      },
+      {
+        "start": 34.9,
+        "end": 39.26
+      },
+      {
+        "start": 46.21,
+        "end": 46.94
+      },
+      {
+        "start": 54.4,
+        "end": 59.04
+      }
+    ]
+  },
+  "audio_features": {
+    "wpm": 85.71428571428572,
+    "speech_ratio": 0.6938525503377835,
+    "pause_ratio": 0.28457546995420613,
+    "avg_pause_sec": 1.78,
+    "pitch_mean": 50.921448549732624,
+    "pitch_std": 5.500064461393792,
+    "energy_std": 0.01769533008337021,
+    "jitter": 0.015707616426056163,
+    "shimmer": 0.08178248903726512,
+    "filler_rate": 0.9592431571490094,
+    "repetition_rate": 0.0
+  }
+}
