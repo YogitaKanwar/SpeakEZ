@@ -1,7 +1,7 @@
-question,answer,label,semantic_similarity_score,calibrated_relevance_score,rubric_score
-Why do you want this internship?,Internships are a common part of the B.Tech curriculum and many students do them in the third year.,0,50.205875,68.63305,
-Why do you want this internship?,I want an internship in data analytics. My specialization is data science and I know Power BI and Tableau.,1,45.92724,65.03642,
-Describe a project you are proud of.,Data science projects usually involve cleaning data and building dashboards and every student should do one.,0,35.08835,55.925247,
-What is your biggest weakness?,Weakness is a common interview question and many candidates talk about perfectionism.,0,62.15675,78.67896,
-What is overfitting and how do you prevent it?,Overfitting is a common topic in machine learning courses and interviews and it is covered in every data science syllabus.,0,67.143,82.87041,
-Explain what a REST API is to a non-technical person.,A REST API exposes stateless HTTP endpoints that return JSON and use GET and POST and PUT and DELETE verbs.,1,59.72091,76.63139,
+question,answer,label,similarity_only_score,semantic_similarity_score,rubric_only_score,blend_score
+Why do you want this internship?,Internships are a common part of the B.Tech curriculum and many students do them in the third year.,0,50.205875,50.205875,5.0,8.61647
+Why do you want this internship?,I want an internship in data analytics. My specialization is data science and I know Power BI and Tableau.,1,45.92724,45.92724,60.0,58.87418
+Describe a project you are proud of.,Data science projects usually involve cleaning data and building dashboards and every student should do one.,0,35.08835,35.08835,5.0,7.407068
+What is your biggest weakness?,Weakness is a common interview question and many candidates talk about perfectionism.,0,62.15675,62.15675,0.0,4.97254
+What is overfitting and how do you prevent it?,Overfitting is a common topic in machine learning courses and interviews and it is covered in every data science syllabus.,0,67.143,67.143,10.0,14.57144
+Explain what a REST API is to a non-technical person.,A REST API exposes stateless HTTP endpoints that return JSON and use GET and POST and PUT and DELETE verbs.,1,59.72091,59.72091,10.0,13.977673

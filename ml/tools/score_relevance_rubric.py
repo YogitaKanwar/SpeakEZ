@@ -12,6 +12,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from ml.features.rubric_relevance import rubric_relevance
+from ml.features.llm_client import LLMConfigurationError, LLMRequestError
 
 ML_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_INPUT = ML_DIR / "data" / "relevance_labels.csv"
@@ -85,7 +86,10 @@ def main() -> None:
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
     parser.add_argument("--force", action="store_true", help="Ignore cached pair scores and call the LLM again")
     args = parser.parse_args()
-    score_file(args.input_csv, args.cache, force=args.force)
+    try:
+        score_file(args.input_csv, args.cache, force=args.force)
+    except (LLMConfigurationError, LLMRequestError) as exc:
+        parser.error(str(exc))
 
 
 if __name__ == "__main__":

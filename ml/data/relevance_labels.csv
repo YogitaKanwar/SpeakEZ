@@ -1,47 +1,47 @@
-question,answer,label
-Tell me about yourself.,I am a third-year B.Tech CSE student specializing in data science and I have built dashboards in Power BI and Python projects. I am looking for a data analyst internship.,2
-Tell me about yourself.,My name is Asha. I study computer science in my third year and I know SQL and Python. I am keen to start my career in analytics.,2
-Tell me about yourself.,I am a student and I like working with data. I enjoy learning new tools.,1
-Tell me about yourself.,The weather was very hot yesterday so I stayed at home and watched a cricket match.,0
-Why do you want this internship?,I want to apply my data analysis skills to real business problems and learn from experienced analysts.,2
-Why do you want this internship?,Your team works with large datasets and I want hands-on experience with dashboards and reporting which matches my coursework and projects.,2
-Why do you want this internship?,I need an internship because my college requires one for the course.,1
-Why do you want this internship?,My favourite food is biryani especially the way my grandmother makes it.,0
-Describe a project you are proud of.,I built a sales dashboard in Power BI that tracked monthly revenue by region and it helped identify the two weakest markets.,2
-Describe a project you are proud of.,My best project was a student attendance predictor where I cleaned the data with pandas and trained a simple classification model.,2
-Describe a project you are proud of.,I made a project in college using Python. It was a good learning experience.,1
-Describe a project you are proud of.,I usually wake up at six and go for a walk before breakfast.,0
-What is overfitting and how do you prevent it?,Overfitting is when a model memorises the training data and performs poorly on new data. I reduce it with cross-validation and regularization and by adding more training data.,2
-What is overfitting and how do you prevent it?,Overfitting is when the model is too complex. It is a problem in machine learning.,1
-What is overfitting and how do you prevent it?,To prevent it you can use dropout.,1
-What is overfitting and how do you prevent it?,I prefer watching movies on weekends and mostly thrillers.,0
-Tell me about a time you worked in a team and faced a disagreement.,In a group project two of us disagreed on which model to use. We tested both on a validation set and compared the results and agreed on the better one.,2
-Tell me about a time you worked in a team and faced a disagreement.,Our team had some problems but we managed to finish the project on time.,1
-Tell me about a time you worked in a team and faced a disagreement.,I usually avoid arguments and let others decide.,1
-Tell me about a time you worked in a team and faced a disagreement.,Python is a popular language because of its large library ecosystem.,0
-What is your biggest weakness?,I used to spend too long perfecting my analysis so now I set time limits and ask for feedback early.,2
-What is your biggest weakness?,I am sometimes shy but I am working on it.,1
-What is your biggest weakness?,The Power BI dashboard uses a star schema with fact and dimension tables.,0
-What is your biggest weakness?,I really enjoy cooking pasta in the evenings.,0
-Explain what a REST API is to a non-technical person.,A REST API is like a waiter in a restaurant. You send a request and the waiter takes it to the kitchen and brings the response back.,2
-Explain what a REST API is to a non-technical person.,It is a way for software to communicate using the internet.,1
-Explain what a REST API is to a non-technical person.,REST uses HTTP methods like GET and POST.,1
-Explain what a REST API is to a non-technical person.,My college canteen serves tea at four every afternoon.,0
-Where do you see yourself in five years?,In five years I want to be a data scientist leading analytics projects and mentoring junior analysts.,2
-Where do you see yourself in five years?,I hope to have a good job and be successful.,1
-Where do you see yourself in five years?,Cats are easier to care for than dogs in my opinion.,0
-Where do you see yourself in five years?,The train to Pune leaves at nine in the morning.,0
-How do you handle tight deadlines?,I break the work into small tasks and prioritise the most important ones and keep my team updated if anything is at risk.,2
-How do you handle tight deadlines?,I try to work hard and finish things quickly.,1
-How do you handle tight deadlines?,Kubernetes helps manage containers across many servers.,0
-How do you handle tight deadlines?,My cousin is getting married next month.,0
-What is the difference between SQL and NoSQL databases?,SQL databases store structured data in tables with a fixed schema while NoSQL databases like MongoDB store flexible documents and scale horizontally.,2
-What is the difference between SQL and NoSQL databases?,Use SQL when you need joins and strict consistency like banking and NoSQL when data is unstructured or changes often.,2
-What is the difference between SQL and NoSQL databases?,SQL uses tables and NoSQL is different.,1
-What is the difference between SQL and NoSQL databases?,I wear a blue jacket whenever it rains.,0
-Why do you want this internship?,Internships are a common part of the B.Tech curriculum and many students do them in the third year.,0
-Why do you want this internship?,I want an internship in data analytics. My specialization is data science and I know Power BI and Tableau.,1
-Describe a project you are proud of.,Data science projects usually involve cleaning data and building dashboards and every student should do one.,0
-What is your biggest weakness?,Weakness is a common interview question and many candidates talk about perfectionism.,0
-What is overfitting and how do you prevent it?,Overfitting is a common topic in machine learning courses and interviews and it is covered in every data science syllabus.,0
-Explain what a REST API is to a non-technical person.,A REST API exposes stateless HTTP endpoints that return JSON and use GET and POST and PUT and DELETE verbs.,1
+question,answer,label,rubric_score
+Tell me about yourself.,I am a third-year B.Tech CSE student specializing in data science and I have built dashboards in Power BI and Python projects. I am looking for a data analyst internship.,2,100.0
+Tell me about yourself.,My name is Asha. I study computer science in my third year and I know SQL and Python. I am keen to start my career in analytics.,2,95.0
+Tell me about yourself.,I am a student and I like working with data. I enjoy learning new tools.,1,40.0
+Tell me about yourself.,The weather was very hot yesterday so I stayed at home and watched a cricket match.,0,0.0
+Why do you want this internship?,I want to apply my data analysis skills to real business problems and learn from experienced analysts.,2,85.0
+Why do you want this internship?,Your team works with large datasets and I want hands-on experience with dashboards and reporting which matches my coursework and projects.,2,95.0
+Why do you want this internship?,I need an internship because my college requires one for the course.,1,20.0
+Why do you want this internship?,My favourite food is biryani especially the way my grandmother makes it.,0,0.0
+Describe a project you are proud of.,I built a sales dashboard in Power BI that tracked monthly revenue by region and it helped identify the two weakest markets.,2,100.0
+Describe a project you are proud of.,My best project was a student attendance predictor where I cleaned the data with pandas and trained a simple classification model.,2,100.0
+Describe a project you are proud of.,I made a project in college using Python. It was a good learning experience.,1,30.0
+Describe a project you are proud of.,I usually wake up at six and go for a walk before breakfast.,0,0.0
+What is overfitting and how do you prevent it?,Overfitting is when a model memorises the training data and performs poorly on new data. I reduce it with cross-validation and regularization and by adding more training data.,2,100.0
+What is overfitting and how do you prevent it?,Overfitting is when the model is too complex. It is a problem in machine learning.,1,40.0
+What is overfitting and how do you prevent it?,To prevent it you can use dropout.,1,50.0
+What is overfitting and how do you prevent it?,I prefer watching movies on weekends and mostly thrillers.,0,0.0
+Tell me about a time you worked in a team and faced a disagreement.,In a group project two of us disagreed on which model to use. We tested both on a validation set and compared the results and agreed on the better one.,2,90.0
+Tell me about a time you worked in a team and faced a disagreement.,Our team had some problems but we managed to finish the project on time.,1,20.0
+Tell me about a time you worked in a team and faced a disagreement.,I usually avoid arguments and let others decide.,1,10.0
+Tell me about a time you worked in a team and faced a disagreement.,Python is a popular language because of its large library ecosystem.,0,0.0
+What is your biggest weakness?,I used to spend too long perfecting my analysis so now I set time limits and ask for feedback early.,2,100.0
+What is your biggest weakness?,I am sometimes shy but I am working on it.,1,40.0
+What is your biggest weakness?,The Power BI dashboard uses a star schema with fact and dimension tables.,0,0.0
+What is your biggest weakness?,I really enjoy cooking pasta in the evenings.,0,0.0
+Explain what a REST API is to a non-technical person.,A REST API is like a waiter in a restaurant. You send a request and the waiter takes it to the kitchen and brings the response back.,2,95.0
+Explain what a REST API is to a non-technical person.,It is a way for software to communicate using the internet.,1,40.0
+Explain what a REST API is to a non-technical person.,REST uses HTTP methods like GET and POST.,1,10.0
+Explain what a REST API is to a non-technical person.,My college canteen serves tea at four every afternoon.,0,10.0
+Where do you see yourself in five years?,In five years I want to be a data scientist leading analytics projects and mentoring junior analysts.,2,95.0
+Where do you see yourself in five years?,I hope to have a good job and be successful.,1,10.0
+Where do you see yourself in five years?,Cats are easier to care for than dogs in my opinion.,0,0.0
+Where do you see yourself in five years?,The train to Pune leaves at nine in the morning.,0,0.0
+How do you handle tight deadlines?,I break the work into small tasks and prioritise the most important ones and keep my team updated if anything is at risk.,2,85.0
+How do you handle tight deadlines?,I try to work hard and finish things quickly.,1,15.0
+How do you handle tight deadlines?,Kubernetes helps manage containers across many servers.,0,0.0
+How do you handle tight deadlines?,My cousin is getting married next month.,0,0.0
+What is the difference between SQL and NoSQL databases?,SQL databases store structured data in tables with a fixed schema while NoSQL databases like MongoDB store flexible documents and scale horizontally.,2,100.0
+What is the difference between SQL and NoSQL databases?,Use SQL when you need joins and strict consistency like banking and NoSQL when data is unstructured or changes often.,2,90.0
+What is the difference between SQL and NoSQL databases?,SQL uses tables and NoSQL is different.,1,20.0
+What is the difference between SQL and NoSQL databases?,I wear a blue jacket whenever it rains.,0,0.0
+Why do you want this internship?,Internships are a common part of the B.Tech curriculum and many students do them in the third year.,0,5.0
+Why do you want this internship?,I want an internship in data analytics. My specialization is data science and I know Power BI and Tableau.,1,60.0
+Describe a project you are proud of.,Data science projects usually involve cleaning data and building dashboards and every student should do one.,0,5.0
+What is your biggest weakness?,Weakness is a common interview question and many candidates talk about perfectionism.,0,0.0
+What is overfitting and how do you prevent it?,Overfitting is a common topic in machine learning courses and interviews and it is covered in every data science syllabus.,0,10.0
+Explain what a REST API is to a non-technical person.,A REST API exposes stateless HTTP endpoints that return JSON and use GET and POST and PUT and DELETE verbs.,1,10.0

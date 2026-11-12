@@ -86,18 +86,31 @@ def chat_completion(system_prompt: str, user_prompt: str, temperature: float = 0
     }, method="POST")
     try:
         with urlopen(request, timeout=timeout) as response:
-            body: dict[str, Any] = json.loads(response.read().decode("utf-8"))
+            status = int(response.status)
+            raw_body = response.read()
     except HTTPError as exc:
-        # Never include request headers, request bodies, or API keys in errors.
-        raise LLMRequestError(f"LLM endpoint returned HTTP {exc.code}") from exc
+        detail = exc.read(100).decode("utf-8", errors="replace")
+        if api_key:
+            detail = detail.replace(api_key, "[redacted]")
+        preview = detail[:100]
+        raise LLMRequestError(f"HTTP {exc.code}; reply preview: {preview}") from exc
     except (URLError, TimeoutError, json.JSONDecodeError) as exc:
+        if isinstance(exc, TimeoutError) or isinstance(getattr(exc, "reason", None), TimeoutError):
+            raise LLMRequestError(f"LLM request timed out after {timeout:g} seconds") from exc
         raise LLMRequestError(f"LLM request failed ({type(exc).__name__})") from exc
+    try:
+        body: dict[str, Any] = json.loads(raw_body.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        preview = raw_body.decode("utf-8", errors="replace")[:100]
+        raise LLMRequestError(f"HTTP {status}; reply preview: {preview}") from exc
     try:
         content = body["choices"][0]["message"]["content"]
     except (KeyError, IndexError, TypeError) as exc:
         raise LLMRequestError("LLM response has no chat message content") from exc
     if not isinstance(content, str):
         raise LLMRequestError("LLM response content must be text")
+    if _setting("LLM_PRINT_PREVIEW", "0") == "1":
+        print(f"HTTP {status}; reply preview: {content[:100]}", flush=True)
     return content
 
 
