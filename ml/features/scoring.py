@@ -34,6 +34,26 @@ HAND_FEATURES = [
 ]
 _extractor: Any = None
 _model: Any = None
+_estimators: dict[str, dict[str, Any]] = {}
+
+
+def load_scoring_models() -> tuple[Any, Any, dict[str, Any]]:
+    """Load shared HuBERT and regression models once for live inference."""
+    global _estimators
+    extractor, model = _load_hubert()
+    if "embeddings" not in _estimators:
+        loaded: dict[str, Any] = {}
+        for target in ("fluency", "prosody"):
+            path = MODEL_DIR / f"{target}_best.joblib"
+            if not path.is_file():
+                raise FileNotFoundError(f"Trained model missing: {path}")
+            saved = joblib.load(path)
+            estimator = saved.get("estimator") if isinstance(saved, dict) else saved
+            if estimator is None:
+                raise ValueError(f"Saved {target} winner has no inference estimator.")
+            loaded[target] = estimator
+        _estimators["embeddings"] = loaded
+    return extractor, model, _estimators["embeddings"]
 
 
 def _load_hubert() -> tuple[Any, Any]:
@@ -61,6 +81,38 @@ def _embed(audio: np.ndarray, extractor: Any, model: Any, device: str) -> tuple[
     elapsed = time.perf_counter() - start
     del features, output, last_four
     return vector, elapsed
+
+
+def _embed_batch(
+    clips: list[np.ndarray], extractor: Any, model: Any, device: str,
+) -> tuple[list[np.ndarray], float]:
+    """Embed every VAD window together in one padded HuBERT forward pass."""
+    if not clips:
+        return [], 0.0
+    model.to(device)
+    features = extractor(
+        clips, sampling_rate=16_000, padding=True, return_attention_mask=True,
+        return_tensors="pt",
+    )
+    features = {key: value.to(device) for key, value in features.items()}
+    if device == "cuda":
+        torch.cuda.synchronize()
+    started = time.perf_counter()
+    with torch.inference_mode():
+        output = model(**features, output_hidden_states=True)
+        hidden = torch.stack(output.hidden_states[-4:], dim=0).mean(dim=0)
+        input_mask = features.get("attention_mask")
+        if input_mask is None:
+            input_mask = torch.ones_like(features["input_values"], dtype=torch.long)
+        frame_mask = model._get_feature_vector_attention_mask(hidden.shape[1], input_mask)
+        mask = frame_mask.unsqueeze(-1).to(hidden.dtype)
+        vectors = (hidden * mask).sum(dim=1) / mask.sum(dim=1).clamp_min(1.0)
+        result = vectors.float().cpu().numpy().copy()
+    if device == "cuda":
+        torch.cuda.synchronize()
+    elapsed = time.perf_counter() - started
+    del features, output, hidden, mask, vectors
+    return [row.copy() for row in result], elapsed
 
 
 def _make_segments(regions: list[tuple[float, float]], duration: float) -> list[tuple[float, float]]:
@@ -143,6 +195,10 @@ def score_fluency_prosody(
     use_embeddings: bool = True,
     benchmark_cpu: bool = True,
     apply_calibration: bool = True,
+    device: str | None = None,
+    cached_audio: np.ndarray | None = None,
+    cached_vad_segments: list[tuple[float, float]] | None = None,
+    stage_timings: dict[str, float] | None = None,
 ) -> dict[str, Any]:
     """Score VAD-bounded 5–10s windows and return duration-weighted 0–100 scores.
 
@@ -157,12 +213,15 @@ def score_fluency_prosody(
     if not isinstance(audio_features, dict):
         raise TypeError("audio_features must be a mapping of handcrafted feature names to values")
     total_started = time.perf_counter()
-    audio, _ = librosa.load(path, sr=16_000, mono=True, dtype=np.float32)
+    audio = (np.asarray(cached_audio, dtype=np.float32) if cached_audio is not None
+             else librosa.load(path, sr=16_000, mono=True, dtype=np.float32)[0])
     if audio.size == 0:
         raise ValueError(f"Audio file is empty: {path}")
 
     duration = len(audio) / 16_000
-    regions = _normalize_speech_segments(_vad_segments(audio), duration)
+    regions = (_normalize_speech_segments(cached_vad_segments, duration)
+               if cached_vad_segments is not None
+               else _normalize_speech_segments(_vad_segments(audio), duration))
     if not regions:
         raise ValueError("Silero VAD found no speech in the input WAV")
     words = audio_features.get("transcript_words")
@@ -171,10 +230,17 @@ def score_fluency_prosody(
     boundaries = _make_segments(regions, duration)
 
     extractor = hubert = None
-    use_gpu = bool(use_embeddings and torch.cuda.is_available())
+    if device not in (None, "cpu", "cuda"):
+        raise ValueError("device must be 'cpu', 'cuda', or None")
+    use_gpu = bool(
+        use_embeddings and torch.cuda.is_available()
+        and (device in (None, "cuda"))
+    )
     device = "cuda" if use_gpu else "cpu"
     if use_embeddings:
-        extractor, hubert = _load_hubert()
+        extractor, hubert, estimators = load_scoring_models()
+    else:
+        estimators = {}
     if use_gpu and benchmark_cpu:
         cpu_total: float | None = 0.0
         for window in boundaries:
@@ -186,19 +252,15 @@ def score_fluency_prosody(
         cpu_total = 0.0
     elif use_gpu and not benchmark_cpu:
         cpu_total = None
-    estimators: dict[str, Any] = {}
-    for target in ("fluency", "prosody"):
-        if use_embeddings:
-            model_path = MODEL_DIR / f"{target}_best.joblib"
-        else:
-            model_path = MODEL_DIR / f"{target}_handcrafted_ridge.joblib"
-        if not model_path.is_file():
-            raise FileNotFoundError(f"Trained model missing: {model_path}")
-        saved = joblib.load(model_path)
-        estimator = saved.get("estimator") if isinstance(saved, dict) else saved
-        if estimator is None:
-            raise ValueError(f"Saved {target} winner has no inference estimator.")
-        estimators[target] = estimator
+    if not use_embeddings:
+        # CPU-only inference has its own compact Ridge pipelines.
+        if "handcrafted" not in _estimators:
+            loaded = {}
+            for target in ("fluency", "prosody"):
+                saved = joblib.load(MODEL_DIR / f"{target}_handcrafted_ridge.joblib")
+                loaded[target] = saved.get("estimator") if isinstance(saved, dict) else saved
+            _estimators["handcrafted"] = loaded
+        estimators = _estimators["handcrafted"]
     segment_rows: list[dict[str, Any]] = []
     weighted: dict[str, list[tuple[float, float]]] = {"fluency": [], "prosody": []}
     raw_weighted: dict[str, list[tuple[float, float]]] = {"fluency": [], "prosody": []}
@@ -206,25 +268,48 @@ def score_fluency_prosody(
     if use_embeddings and apply_calibration and CALIBRATION_PATH.is_file():
         import json
         calibration = json.loads(CALIBRATION_PATH.read_text(encoding="utf-8")).get("targets", {})
+    acoustic_started = time.perf_counter()
+    prepared: list[dict[str, Any]] = []
+    clips: list[np.ndarray] = []
     for start, end in boundaries:
         start_sample, end_sample = int(start * 16_000), int(end * 16_000)
         clip = audio[start_sample:end_sample]
         features, weight = _segment_features(audio, (start, end), regions, words)
         row = {key: (np.nan if features[key] is None else float(features[key]))
                for key in HAND_FEATURES}
-        if use_embeddings:
-            assert extractor is not None and hubert is not None
-            embedding, elapsed = _embed(clip, extractor, hubert, device)
-            if use_gpu:
-                gpu_total += elapsed
-            else:
-                cpu_total += elapsed
-            row.update({f"hubert_{index:03d}": float(value) for index, value in enumerate(embedding)})
-        frame = pd.DataFrame([row])
+        prepared.append({"start": start, "end": end, "features": features, "weight": weight, "row": row})
+        clips.append(clip)
+    if stage_timings is not None:
+        stage_timings["acoustic_features_sec"] = stage_timings.get("acoustic_features_sec", 0.0) + (time.perf_counter() - acoustic_started)
+
+    if use_embeddings:
+        assert extractor is not None and hubert is not None
+        embeddings, embed_elapsed = _embed_batch(clips, extractor, hubert, device)
+        if use_gpu:
+            gpu_total += embed_elapsed
+        else:
+            cpu_total += embed_elapsed
+        if stage_timings is not None:
+            stage_timings["hubert_embedding_all_windows_sec"] = embed_elapsed
+        for item, embedding in zip(prepared, embeddings):
+            item["row"].update({f"hubert_{index:03d}": float(value) for index, value in enumerate(embedding)})
+
+    score_started = time.perf_counter()
+    frame = pd.DataFrame([item["row"] for item in prepared])
+    raw_predictions = {
+        target: np.clip(estimators[target].predict(frame) * 10.0, 0.0, 100.0)
+        for target in ("fluency", "prosody")
+    }
+    if stage_timings is not None:
+        stage_timings["scoring_sec"] = time.perf_counter() - score_started
+
+    for position, item in enumerate(prepared):
+        start, end = item["start"], item["end"]
+        features, weight = item["features"], item["weight"]
         segment_scores: dict[str, float] = {}
         raw_scores: dict[str, float] = {}
         for target in ("fluency", "prosody"):
-            raw_score = float(np.clip(estimators[target].predict(frame)[0] * 10.0, 0.0, 100.0))
+            raw_score = float(raw_predictions[target][position])
             raw_scores[target] = raw_score
             params = calibration.get(target) if use_embeddings and apply_calibration else None
             score = raw_score

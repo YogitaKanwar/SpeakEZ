@@ -101,7 +101,7 @@ def _read_audio(wav_path: str | Path) -> tuple[Any, float]:
     return audio, duration
 
 
-def _transcribe(wav_path: str | Path, question_text: str | None) -> tuple[str, list[TimedWord]]:
+def _transcribe(wav_path: Any, question_text: str | None) -> tuple[str, list[TimedWord]]:
     """Transcribe in English, preferring CUDA and falling back to CPU int8."""
     global _WHISPER, _WHISPER_DEVICE, _WHISPER_COMPUTE_TYPE
     import torch
@@ -144,8 +144,11 @@ def _transcribe(wav_path: str | Path, question_text: str | None) -> tuple[str, l
     prompt = INITIAL_PROMPT
     if question_text:
         prompt = f"{INITIAL_PROMPT}. Question: {question_text}"
+    # extract() passes its already-decoded 16 kHz waveform so Whisper does not
+    # open and decode the WAV a second time.
+    audio_input = str(wav_path) if isinstance(wav_path, (str, Path)) else wav_path
     segments, _info = _WHISPER.transcribe(
-        str(wav_path),
+        audio_input,
         language="en",
         word_timestamps=True,
         initial_prompt=prompt,
@@ -426,11 +429,28 @@ def _acoustic_features(audio: Any) -> dict[str, float | None]:
     }
 
 
-def extract(wav_path: str | Path, question_text: str | None = None) -> AudioParts:
+def extract(
+    wav_path: str | Path,
+    question_text: str | None = None,
+    *,
+    context: dict[str, Any] | None = None,
+    stage_timings: dict[str, float] | None = None,
+) -> AudioParts:
     """Return the speech and audio_features portions of the answer contract."""
+    read_started = time.perf_counter()
     audio, duration = _read_audio(wav_path)
-    transcript, words = _transcribe(wav_path, question_text)
+    if stage_timings is not None:
+        stage_timings["audio_read_sec"] = time.perf_counter() - read_started
+    started = time.perf_counter()
+    transcript, words = _transcribe(audio, question_text)
+    if stage_timings is not None:
+        stage_timings["asr_sec"] = time.perf_counter() - started
+    started = time.perf_counter()
     regions = _normalize_speech_segments(_vad_segments(audio), duration)
+    if stage_timings is not None:
+        stage_timings["vad_sec"] = time.perf_counter() - started
+    if context is not None:
+        context.update({"audio": audio, "duration_sec": duration, "vad_segments": regions})
     pauses = _build_pause_events(regions, words, duration)
     words = _clip_words_to_speech(words, regions, pauses, duration)
     speech_duration = sum(max(0.0, end - start) for start, end in regions)
@@ -438,7 +458,10 @@ def extract(wav_path: str | Path, question_text: str | None = None) -> AudioPart
     pause_duration = sum(event["end"] - event["start"] for event in pauses)
     fillers = _find_fillers(words)
     repetitions = _count_repetitions(words)
+    started = time.perf_counter()
     acoustic = _acoustic_features(audio)
+    if stage_timings is not None:
+        stage_timings["acoustic_features_sec"] = time.perf_counter() - started
 
     speech: SpeechPart = {
         "transcript": transcript,
