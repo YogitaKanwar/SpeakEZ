@@ -6,6 +6,10 @@
     "similarity_offset": 0.0,
     "off_topic_similarity_threshold": 18.84487533569336,
     "off_topic_score_cap": 13.389039039611816,
+    "topic_match_similarity_threshold": 0.11669811248779297,
+    "topic_match_threshold_fit_accuracy": 0.9,
+    "topic_match_threshold_fit_correct": 36,
+    "topic_match_threshold_fit_rows": 40,
     "calibration_status": "fit on first 40 rows; evaluated on 6 held-out rows"
   },
   "resume_match": {
