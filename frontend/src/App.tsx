@@ -8,6 +8,7 @@ import Interview, { initialQuestion, type Question } from "./Interview";
 import Resume from "./Resume";
 import { clearRecordings } from "./replay";
 import DashboardPage from "./Dashboard";
+import PrivacyControls from "./PrivacyControls";
 
 const button = "inline-flex items-center justify-center rounded-xl bg-accent px-5 py-3 font-semibold text-white hover:bg-teal-800";
 const card = "rounded-3xl border border-slate-200 bg-white p-6 shadow-card sm:p-8";
@@ -140,7 +141,7 @@ function Shell() {
                 <label className="mt-4 flex items-center gap-3"><input type="checkbox" checked={draftCamera} onChange={(event) => setDraftCamera(event.target.checked)} />Enable camera for this session</label>
               </div>
               <div className="mt-6 flex flex-wrap gap-3"><button type="button" className={button} onClick={() => start(mode, draftCamera)}>Start selected session</button><Link to="/resume" className="rounded-xl border border-accent px-5 py-3 font-semibold text-accent">Resume Interview</Link></div>
-              <p className="mt-5 text-sm text-slate-600">Full multi-question interviews and follow-ups are not connected yet. This preview records one standard question at a time.</p>
+              <p className="mt-5 text-sm text-slate-600">Daily Drill asks one question, Focus asks three, and Full Mock asks six with optional follow-ups.</p>
             </section>
           } />
           <Route path="/session" element={<>
@@ -164,8 +165,9 @@ function Shell() {
             <p>Video never leaves the browser and is never recorded. Camera consent is optional and applies to the current session only; turn it off at any time in Session. Face and pose landmarks run locally. Only summary metrics and timestamped events are uploaded with audio. Browser estimates use a rule-based fallback until a compatible trained classifier is loaded.</p>
             <p>Mock mode returns simulated scores and no recording transcript. Real mode requires the installed ML processor; feedback identifies its source and unavailable measurements.</p>
             <p>If an LLM provider is configured, question generation, requested follow-ups, question/answer text for structure and relevance rubrics, and numerical comparison tips may be sent to it. Resume tailoring requires the separate opt-in checkbox. Without a configured provider, structure checklists stay local and no rubric score is invented.</p>
-            <p>Feedback and skill ratings are saved in a local SQLite database under a random anonymous browser identity. Your anonymous identifier and theme preference are saved in browser storage. Resume drafts stay in this tab unless you explicitly consent to saving them. Raw audio is deleted after processing; replay uses only the browser's temporary copy.</p>
+            <p>Question text, transcripts, feedback, skill ratings and camera summary metrics are saved in a local SQLite database under a random anonymous browser identity. Your anonymous access credentials and theme preference are saved in browser storage. Clearing browser storage loses access to saved records. Resume drafts stay in this tab unless you explicitly consent to saving them. Raw audio is deleted after processing; replay uses only the browser's temporary copy.</p>
             <button type="button" className="rounded-xl border border-accent px-5 py-3 font-semibold text-accent" onClick={() => { clearRecordings(); setResultState(null); setResume(""); setJob(""); setWebcamEnabled(false); setDraftCamera(false); setSessionKey((key) => key + 1); }}>Clear this tab's practice data</button>
+            <PrivacyControls onDeleted={() => { setResultState(null); setResume(""); setJob(""); setWebcamEnabled(false); setDraftCamera(false); setSessionId(undefined); pendingSession.current = null; setPlan(undefined); setRetryOf(undefined); setWorkingOn(""); setSessionKey((key) => key + 1); }} />
           </section>} />
           <Route path="*" element={<section className={card}><h1 className="text-3xl font-bold">Page not found</h1><Link className={`${button} mt-6`} to="/">Return Home</Link></section>} />
           <Route path="/capture" element={<Capture />} />

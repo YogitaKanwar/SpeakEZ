@@ -36,6 +36,16 @@ def load_processor(specification: str) -> AudioProcessor:
 
 
 def process_recording(path: Path, duration_sec: float, request: ScoreRequest) -> ScoreResponse:
+    import config
+    if config.ISOLATE_PROCESSING:
+        from processing_worker import deadline, worker
+        result = worker.run("audio", {"path": str(path.resolve()), "duration": duration_sec,
+                                     "request": request.model_dump()}, deadline("ML_TIMEOUT_SECONDS", 120))
+        return ScoreResponse.model_validate(result)
+    return process_recording_local(path, duration_sec, request)
+
+
+def process_recording_local(path: Path, duration_sec: float, request: ScoreRequest) -> ScoreResponse:
     processor = load_processor(ML_PROCESSOR)
     # The ML processor owns transcription. It calls this once after ASR, before
     # relevance_score. Relevance uses Member A's shared rubric; PREP/STAR is separate.

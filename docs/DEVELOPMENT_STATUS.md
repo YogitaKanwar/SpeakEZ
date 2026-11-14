@@ -1,5 +1,11 @@
 # Member B development status
 
+## Current final sprint status — 2026-11-14
+
+The authoritative current audit is [B1_B12_FINAL_AUDIT.md](B1_B12_FINAL_AUDIT.md): **4 complete / 8 partial / 0 blocked / 0 not started** against the original acceptance gates. Production anonymous tokens, Delete my data, rate/body limits, bounded reusable processing, Docker/HTTPS packaging and synthetic media QA are implemented. **222 backend tests plus 3 shared-ML tests pass; 2 real-inference tests skip.** All **36 development browser tests** and **10 production-token smoke tests** pass; the production frontend build and static checks pass. No physical-device or public deployment acceptance is claimed.
+
+See [FINAL_QA_REPORT.md](FINAL_QA_REPORT.md), [ML_INTEGRATION_STATUS.md](ML_INTEGRATION_STATUS.md), [SYNTHETIC_FIXTURE_REPORT.md](SYNTHETIC_FIXTURE_REPORT.md), and [RELEASE_READINESS.md](RELEASE_READINESS.md). Twenty WAVs and seven procedural MP4s were generated locally and exercised; media are not committed. A's API wrapper exists, but adaptive source, model artifacts and the working ML environment remain missing. Docker is unavailable here; packaging has not been executed. The remainder of this file records earlier checkpoints and is historical where it conflicts with these current reports.
+
 This status supersedes the historical B2/B3 checkpoint notes. B1–B10 Member B workflows are implemented; actual Member A audio/scoring/fusion/adaptive models and production validation remain separate dependencies.
 
 | Stage | Implementation and limits |

@@ -199,7 +199,7 @@ export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyCha
     setError(null);
     const controller = new AbortController();
     abort.current = controller;
-    const timeout = window.setTimeout(() => controller.abort(), 60000);
+    const timeout = window.setTimeout(() => controller.abort(), 180000);
     const extension = blob.type.includes("mp4") ? "mp4" : blob.type.includes("ogg") ? "ogg" : "webm";
     const body = new FormData();
     body.append("audio", blob, `answer.${extension}`);
@@ -231,6 +231,7 @@ export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyCha
       <h2 id="record-heading" className="text-lg font-bold">Record your answer</h2>
       <p className="mt-2 font-medium">{question.question_text}</p>
       <p className="mt-2 text-sm text-slate-600">1–180 seconds · up to 10 MiB. Audio is deleted after processing. Results identify simulated scores or model output; unavailable measurements stay empty.</p>
+      <p className="mt-2 text-sm text-slate-600">Speech analysis supports English. Other languages may produce unreliable results.</p>
       <div className="mt-4 flex items-center gap-4">
         <span aria-label="Recording timer" className="font-mono">{Math.floor(seconds / 60).toString().padStart(2, "0")}:{Math.floor(seconds % 60).toString().padStart(2, "0")}</span>
         <meter aria-label="Microphone level" min={0} max={100} value={level} className="h-5 w-32" />
@@ -245,6 +246,7 @@ export default function AudioRecorder({ mode, webcamEnabled, onResult, onBusyCha
         {blob && <button className="rounded-xl border border-accent px-4 py-2 font-semibold text-accent disabled:opacity-50" type="button" disabled={busy || disabled || phase === "submitted"} onClick={submit}>Submit recording</button>}
       </div>
       {url && <audio aria-label="Recording playback" className="mt-4 w-full" controls src={url} preload="metadata" />}
+      {blob && seconds < 5 && <p className="mt-3 text-sm text-amber-800">This answer is shorter than 5 seconds. A longer answer gives more useful evidence for feedback.</p>}
       {error && <p role="alert" className="mt-3 text-sm text-red-800">{error}</p>}
     </section>
   );

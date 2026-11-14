@@ -8,15 +8,15 @@ PracticeMode = Literal["drill_5", "focus_15", "full_30"]
 
 
 class ScoreRequest(BaseModel):
-    session_id: str = "sample-session"
-    answer_id: str = "sample-answer"
+    session_id: str = Field(default="sample-session", min_length=1, max_length=100)
+    answer_id: str = Field(default="sample-answer", min_length=1, max_length=100)
     mode: PracticeMode = "drill_5"
-    question_text: str = "Tell me about yourself."
-    target_skill: str = "self_introduction"
+    question_text: str = Field(default="Tell me about yourself.", min_length=1, max_length=1500)
+    target_skill: str = Field(default="self_introduction", min_length=1, max_length=80)
     difficulty: int = Field(default=2, ge=1, le=5)
     webcam_enabled: bool = False
     webcam_metrics: "Webcam | None" = None
-    retry_of: str | None = None
+    retry_of: str | None = Field(default=None, max_length=100)
 
     @model_validator(mode="after")
     def current_camera_consent(self):

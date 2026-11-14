@@ -1,0 +1,12 @@
+services:
+  backend:
+    environment:
+      APP_ENV: production
+      APP_SECRET: ${APP_SECRET:?Set a private stable APP_SECRET of at least 32 characters}
+      CORS_ORIGINS: ${PUBLIC_ORIGIN:?Set the exact approved HTTPS origin}
+      RATE_LIMIT_PER_MINUTE: "60"
+    # Add read-only mounts for reviewed model artifacts/cache before real mode.
+  frontend:
+    # Keep loopback access; put an approved HTTPS reverse proxy in front.
+    ports:
+      - "127.0.0.1:8080:8080"

@@ -14,6 +14,9 @@ export default defineConfig({
       "/interview": "http://127.0.0.1:8000",
       "/resume": { target: "http://127.0.0.1:8000", bypass: (request) => request.headers.accept?.includes("text/html") ? "/index.html" : undefined },
       "/demo": "http://127.0.0.1:8000",
+      "/identity": "http://127.0.0.1:8000",
+      "/me": "http://127.0.0.1:8000",
+      "/ready": "http://127.0.0.1:8000",
     },
   },
 });

@@ -51,7 +51,7 @@ test("camera consent resets on new session and reload and never persists to stor
   await page.getByRole("button", { name: "Try a sample answer" }).click();
   expect((await (await response).json()).webcam.enabled).toBe(false);
   expect(await page.evaluate(() => ({ local: Object.keys(localStorage).sort(), session: Object.keys(sessionStorage) })))
-    .toEqual({ local: ["speakez-feedback", "speakez-theme", "speakez-user"], session: [] });
+    .toEqual({ local: ["speakez-feedback", "speakez-theme", "speakez-token", "speakez-user"], session: [] });
   await camera.check();
   await page.reload();
   await expect(camera).not.toBeChecked();

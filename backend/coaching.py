@@ -52,8 +52,16 @@ def choose_drill(user_id: str, body: DrillInput):
         state = {"skill_ratings": {item.skill: item.rating for item in ratings}, "score_source": source,
                  "skill_history": load_skill_history(connection, user_id, source)}
     try:
-        function = cast(AdaptiveProcessor, load_processor(os.getenv("ADAPTIVE_PROCESSOR", "ml.api:next_drill")))
-        decision = DrillDecision.model_validate(function(state, body.mode))
+        import config
+        specification = os.getenv("ADAPTIVE_PROCESSOR", "ml.models.adaptive:next_drill")
+        if config.ISOLATE_PROCESSING:
+            from processing_worker import deadline, worker
+            raw = worker.run("adaptive", {"specification": specification, "state": state, "mode": body.mode},
+                             deadline("ADAPTIVE_TIMEOUT_SECONDS", 15))
+        else:
+            function = cast(AdaptiveProcessor, load_processor(specification))
+            raw = function(state, body.mode)
+        decision = DrillDecision.model_validate(raw)
         return {**decision.model_dump(), "source": "member_a_adaptive", "rating_source": source}
     except Exception:
         skill = min(ratings, key=lambda item: (item.rating, item.skill)).skill if ratings else "self_introduction"

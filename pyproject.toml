@@ -1,0 +1,8 @@
+[tool.ruff]
+target-version = "py311"
+extend-exclude = [".venv", "node_modules", ".pytest_cache"]
+
+[tool.ruff.lint]
+# Fatal syntax, undefined names and invalid control flow. Avoid rewriting
+# teammate model code just to impose a new formatting style.
+select = ["E9", "F63", "F7", "F82"]

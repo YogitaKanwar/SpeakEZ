@@ -1,0 +1,1272 @@
+[
+  {
+    "file": "audio/synthetic_01_clear.wav",
+    "label": "SYNTHETIC",
+    "condition": "clear",
+    "duration_sec": 47.635,
+    "sample_rate": 16000,
+    "channels": 1,
+    "transcript": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly. We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task. One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages. The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+    "source": "offline_windows_system_speech",
+    "voice": "Microsoft David Desktop",
+    "seed": 762,
+    "known_silence_intervals": [
+      {
+        "start": 0.0,
+        "end": 1.0,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 11.4125625,
+        "end": 12.2125625,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 23.2600625,
+        "end": 24.0600625,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 34.232625,
+        "end": 35.032625,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 46.835,
+        "end": 47.635,
+        "source": "inserted_digital_silence"
+      }
+    ],
+    "speech_chunks": [
+      {
+        "start": 1.0,
+        "end": 11.4125625,
+        "text": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 12.2125625,
+        "end": 23.2600625,
+        "text": "We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 24.0600625,
+        "end": 34.232625,
+        "text": "One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 35.032625,
+        "end": 46.835,
+        "text": "The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      }
+    ],
+    "silence_is_zero_valued": true,
+    "human_performance_labels": null,
+    "sha256": "915ce2417216732c8948c914a8f66bd804d1aa6fb80dba6e8a317964c3a5ee3a"
+  },
+  {
+    "file": "audio/synthetic_02_slow.wav",
+    "label": "SYNTHETIC",
+    "condition": "slow",
+    "duration_sec": 63.4541875,
+    "sample_rate": 16000,
+    "channels": 1,
+    "transcript": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly. We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task. One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages. The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+    "source": "offline_windows_system_speech",
+    "voice": "Microsoft David Desktop",
+    "seed": 763,
+    "known_silence_intervals": [
+      {
+        "start": 0.0,
+        "end": 1.0,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 15.2123125,
+        "end": 16.0123125,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 31.074625,
+        "end": 31.874625,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 45.7619375,
+        "end": 46.5619375,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 62.6541875,
+        "end": 63.4541875,
+        "source": "inserted_digital_silence"
+      }
+    ],
+    "speech_chunks": [
+      {
+        "start": 1.0,
+        "end": 15.2123125,
+        "text": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 16.0123125,
+        "end": 31.074625,
+        "text": "We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 31.874625,
+        "end": 45.7619375,
+        "text": "One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 46.5619375,
+        "end": 62.6541875,
+        "text": "The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      }
+    ],
+    "silence_is_zero_valued": true,
+    "human_performance_labels": null,
+    "sha256": "8960f9b2d6107a07b2721eae8aa043a4327cd120d10dc4f49bd77b7b71945cb4"
+  },
+  {
+    "file": "audio/synthetic_03_normal.wav",
+    "label": "SYNTHETIC",
+    "condition": "normal",
+    "duration_sec": 47.635,
+    "sample_rate": 16000,
+    "channels": 1,
+    "transcript": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly. We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task. One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages. The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+    "source": "offline_windows_system_speech",
+    "voice": "Microsoft David Desktop",
+    "seed": 764,
+    "known_silence_intervals": [
+      {
+        "start": 0.0,
+        "end": 1.0,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 11.4125625,
+        "end": 12.2125625,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 23.2600625,
+        "end": 24.0600625,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 34.232625,
+        "end": 35.032625,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 46.835,
+        "end": 47.635,
+        "source": "inserted_digital_silence"
+      }
+    ],
+    "speech_chunks": [
+      {
+        "start": 1.0,
+        "end": 11.4125625,
+        "text": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 12.2125625,
+        "end": 23.2600625,
+        "text": "We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 24.0600625,
+        "end": 34.232625,
+        "text": "One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 35.032625,
+        "end": 46.835,
+        "text": "The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      }
+    ],
+    "silence_is_zero_valued": true,
+    "human_performance_labels": null,
+    "sha256": "915ce2417216732c8948c914a8f66bd804d1aa6fb80dba6e8a317964c3a5ee3a"
+  },
+  {
+    "file": "audio/synthetic_04_fast.wav",
+    "label": "SYNTHETIC",
+    "condition": "fast",
+    "duration_sec": 34.15525,
+    "sample_rate": 16000,
+    "channels": 1,
+    "transcript": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly. We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task. One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages. The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+    "source": "offline_windows_system_speech",
+    "voice": "Microsoft David Desktop",
+    "seed": 765,
+    "known_silence_intervals": [
+      {
+        "start": 0.0,
+        "end": 1.0,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 8.178,
+        "end": 8.978,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 16.599375,
+        "end": 17.399375,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 24.409375,
+        "end": 25.209375,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 33.35525,
+        "end": 34.15525,
+        "source": "inserted_digital_silence"
+      }
+    ],
+    "speech_chunks": [
+      {
+        "start": 1.0,
+        "end": 8.178,
+        "text": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 8.978,
+        "end": 16.599375,
+        "text": "We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 17.399375,
+        "end": 24.409375,
+        "text": "One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 25.209375,
+        "end": 33.35525,
+        "text": "The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      }
+    ],
+    "silence_is_zero_valued": true,
+    "human_performance_labels": null,
+    "sha256": "477f126de6e5234e8bf0a365174eca002b0b532af17e60ae73bf99810a2d07a7"
+  },
+  {
+    "file": "audio/synthetic_05_fillers.wav",
+    "label": "SYNTHETIC",
+    "condition": "fillers",
+    "duration_sec": 50.8246875,
+    "sample_rate": 16000,
+    "channels": 1,
+    "transcript": "Um, I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly. Uh, We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task. You know, One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages. Basically, The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+    "source": "offline_windows_system_speech",
+    "voice": "Microsoft David Desktop",
+    "seed": 766,
+    "known_silence_intervals": [
+      {
+        "start": 0.0,
+        "end": 1.0,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 12.1425,
+        "end": 12.9425,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 24.585,
+        "end": 25.385,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 36.3625625,
+        "end": 37.1625625,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 50.0246875,
+        "end": 50.8246875,
+        "source": "inserted_digital_silence"
+      }
+    ],
+    "speech_chunks": [
+      {
+        "start": 1.0,
+        "end": 12.1425,
+        "text": "Um, I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 12.9425,
+        "end": 24.585,
+        "text": "Uh, We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 25.385,
+        "end": 36.3625625,
+        "text": "You know, One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 37.1625625,
+        "end": 50.0246875,
+        "text": "Basically, The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      }
+    ],
+    "silence_is_zero_valued": true,
+    "human_performance_labels": null,
+    "sha256": "e431f20d4eed7971941aa009a2df6381a9bf1d3b10fb5be699fd33fabe042229"
+  },
+  {
+    "file": "audio/synthetic_06_repeated_words.wav",
+    "label": "SYNTHETIC",
+    "condition": "repeated_words",
+    "duration_sec": 52.8791875,
+    "sample_rate": 16000,
+    "channels": 1,
+    "transcript": "I am I am a software engineer. I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly. We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task. We built we built the prototype. One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages. The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+    "source": "offline_windows_system_speech",
+    "voice": "Microsoft David Desktop",
+    "seed": 767,
+    "known_silence_intervals": [
+      {
+        "start": 0.0,
+        "end": 1.0,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 14.167125,
+        "end": 14.967125,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 26.014625,
+        "end": 26.814625,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 39.4768125,
+        "end": 40.2768125,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 52.0791875,
+        "end": 52.8791875,
+        "source": "inserted_digital_silence"
+      }
+    ],
+    "speech_chunks": [
+      {
+        "start": 1.0,
+        "end": 14.167125,
+        "text": "I am I am a software engineer. I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 14.967125,
+        "end": 26.014625,
+        "text": "We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 26.814625,
+        "end": 39.4768125,
+        "text": "We built we built the prototype. One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 40.2768125,
+        "end": 52.0791875,
+        "text": "The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      }
+    ],
+    "silence_is_zero_valued": true,
+    "human_performance_labels": null,
+    "sha256": "5b1716c3c7b8bb3766e9f05e0d705d760ed7a5d61a9b106875c97526a9f8f4fc"
+  },
+  {
+    "file": "audio/synthetic_07_long_pauses.wav",
+    "label": "SYNTHETIC",
+    "condition": "long_pauses",
+    "duration_sec": 54.435,
+    "sample_rate": 16000,
+    "channels": 1,
+    "transcript": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly. We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task. One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages. The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+    "source": "offline_windows_system_speech",
+    "voice": "Microsoft David Desktop",
+    "seed": 768,
+    "known_silence_intervals": [
+      {
+        "start": 0.0,
+        "end": 1.0,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 11.4125625,
+        "end": 13.9125625,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 24.9600625,
+        "end": 27.4600625,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 37.632625,
+        "end": 40.132625,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 51.935,
+        "end": 54.435,
+        "source": "inserted_digital_silence"
+      }
+    ],
+    "speech_chunks": [
+      {
+        "start": 1.0,
+        "end": 11.4125625,
+        "text": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 13.9125625,
+        "end": 24.9600625,
+        "text": "We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 27.4600625,
+        "end": 37.632625,
+        "text": "One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 40.132625,
+        "end": 51.935,
+        "text": "The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      }
+    ],
+    "silence_is_zero_valued": true,
+    "human_performance_labels": null,
+    "sha256": "ac25b725dbc91c9fb0aacfc7e5fd38223bbc174e7f0a396b863310eac7e7259b"
+  },
+  {
+    "file": "audio/synthetic_08_short_pauses.wav",
+    "label": "SYNTHETIC",
+    "condition": "short_pauses",
+    "duration_sec": 45.635,
+    "sample_rate": 16000,
+    "channels": 1,
+    "transcript": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly. We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task. One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages. The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+    "source": "offline_windows_system_speech",
+    "voice": "Microsoft David Desktop",
+    "seed": 769,
+    "known_silence_intervals": [
+      {
+        "start": 0.0,
+        "end": 1.0,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 11.4125625,
+        "end": 11.7125625,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 22.7600625,
+        "end": 23.0600625,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 33.232625,
+        "end": 33.532625,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 45.335,
+        "end": 45.635,
+        "source": "inserted_digital_silence"
+      }
+    ],
+    "speech_chunks": [
+      {
+        "start": 1.0,
+        "end": 11.4125625,
+        "text": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 11.7125625,
+        "end": 22.7600625,
+        "text": "We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 23.0600625,
+        "end": 33.232625,
+        "text": "One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 33.532625,
+        "end": 45.335,
+        "text": "The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      }
+    ],
+    "silence_is_zero_valued": true,
+    "human_performance_labels": null,
+    "sha256": "4db738ceb1a2b6a6df9570bd5505df6088c00e36a3a88b7508c7ecef8f1e9d39"
+  },
+  {
+    "file": "audio/synthetic_09_silence.wav",
+    "label": "SYNTHETIC",
+    "condition": "silence",
+    "duration_sec": 30.0,
+    "sample_rate": 16000,
+    "channels": 1,
+    "transcript": "",
+    "source": "digital_silence",
+    "voice": null,
+    "seed": 770,
+    "known_silence_intervals": [
+      {
+        "start": 0.0,
+        "end": 30.0,
+        "source": "inserted_digital_silence"
+      }
+    ],
+    "speech_chunks": [],
+    "silence_is_zero_valued": true,
+    "human_performance_labels": null,
+    "sha256": "40abc924dc63f75aafb2400bb99fd66741e22eb9ff2450973a18db53a06286ac"
+  },
+  {
+    "file": "audio/synthetic_10_noisy.wav",
+    "label": "SYNTHETIC",
+    "condition": "noisy",
+    "duration_sec": 47.635,
+    "sample_rate": 16000,
+    "channels": 1,
+    "transcript": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly. We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task. One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages. The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+    "source": "offline_windows_system_speech",
+    "voice": "Microsoft David Desktop",
+    "seed": 771,
+    "known_silence_intervals": [
+      {
+        "start": 0.0,
+        "end": 1.0,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 11.4125625,
+        "end": 12.2125625,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 23.2600625,
+        "end": 24.0600625,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 34.232625,
+        "end": 35.032625,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 46.835,
+        "end": 47.635,
+        "source": "inserted_digital_silence"
+      }
+    ],
+    "speech_chunks": [
+      {
+        "start": 1.0,
+        "end": 11.4125625,
+        "text": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 12.2125625,
+        "end": 23.2600625,
+        "text": "We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 24.0600625,
+        "end": 34.232625,
+        "text": "One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 35.032625,
+        "end": 46.835,
+        "text": "The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      }
+    ],
+    "silence_is_zero_valued": false,
+    "human_performance_labels": null,
+    "sha256": "523e88ce2b24bfdf1568e927b0e3bb934e7d539627827db42aa77abcaceb5676"
+  },
+  {
+    "file": "audio/synthetic_11_clear.wav",
+    "label": "SYNTHETIC",
+    "condition": "clear",
+    "duration_sec": 46.7648125,
+    "sample_rate": 16000,
+    "channels": 1,
+    "transcript": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly. We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task. One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages. The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+    "source": "offline_windows_system_speech",
+    "voice": "Microsoft Zira Desktop",
+    "seed": 772,
+    "known_silence_intervals": [
+      {
+        "start": 0.0,
+        "end": 1.0,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 11.2524375,
+        "end": 12.0524375,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 22.9149375,
+        "end": 23.7149375,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 33.4725,
+        "end": 34.2725,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 45.9648125,
+        "end": 46.7648125,
+        "source": "inserted_digital_silence"
+      }
+    ],
+    "speech_chunks": [
+      {
+        "start": 1.0,
+        "end": 11.2524375,
+        "text": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 12.0524375,
+        "end": 22.9149375,
+        "text": "We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 23.7149375,
+        "end": 33.4725,
+        "text": "One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 34.2725,
+        "end": 45.9648125,
+        "text": "The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      }
+    ],
+    "silence_is_zero_valued": true,
+    "human_performance_labels": null,
+    "sha256": "bc99205177329a875bb1b3c016707cbc98095809284170c7be98e50731a412aa"
+  },
+  {
+    "file": "audio/synthetic_12_slow.wav",
+    "label": "SYNTHETIC",
+    "condition": "slow",
+    "duration_sec": 62.1991875,
+    "sample_rate": 16000,
+    "channels": 1,
+    "transcript": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly. We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task. One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages. The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+    "source": "offline_windows_system_speech",
+    "voice": "Microsoft Zira Desktop",
+    "seed": 773,
+    "known_silence_intervals": [
+      {
+        "start": 0.0,
+        "end": 1.0,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 14.97725,
+        "end": 15.77725,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 30.5895625,
+        "end": 31.3895625,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 44.6720625,
+        "end": 45.4720625,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 61.3991875,
+        "end": 62.1991875,
+        "source": "inserted_digital_silence"
+      }
+    ],
+    "speech_chunks": [
+      {
+        "start": 1.0,
+        "end": 14.97725,
+        "text": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 15.77725,
+        "end": 30.5895625,
+        "text": "We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 31.3895625,
+        "end": 44.6720625,
+        "text": "One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 45.4720625,
+        "end": 61.3991875,
+        "text": "The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      }
+    ],
+    "silence_is_zero_valued": true,
+    "human_performance_labels": null,
+    "sha256": "24a48ce5767f199689454d919cfe27ccb179371841070c4f5bfbfede428744f1"
+  },
+  {
+    "file": "audio/synthetic_13_normal.wav",
+    "label": "SYNTHETIC",
+    "condition": "normal",
+    "duration_sec": 46.7648125,
+    "sample_rate": 16000,
+    "channels": 1,
+    "transcript": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly. We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task. One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages. The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+    "source": "offline_windows_system_speech",
+    "voice": "Microsoft Zira Desktop",
+    "seed": 774,
+    "known_silence_intervals": [
+      {
+        "start": 0.0,
+        "end": 1.0,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 11.2524375,
+        "end": 12.0524375,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 22.9149375,
+        "end": 23.7149375,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 33.4725,
+        "end": 34.2725,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 45.9648125,
+        "end": 46.7648125,
+        "source": "inserted_digital_silence"
+      }
+    ],
+    "speech_chunks": [
+      {
+        "start": 1.0,
+        "end": 11.2524375,
+        "text": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 12.0524375,
+        "end": 22.9149375,
+        "text": "We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 23.7149375,
+        "end": 33.4725,
+        "text": "One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 34.2725,
+        "end": 45.9648125,
+        "text": "The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      }
+    ],
+    "silence_is_zero_valued": true,
+    "human_performance_labels": null,
+    "sha256": "bc99205177329a875bb1b3c016707cbc98095809284170c7be98e50731a412aa"
+  },
+  {
+    "file": "audio/synthetic_14_fast.wav",
+    "label": "SYNTHETIC",
+    "condition": "fast",
+    "duration_sec": 33.53325,
+    "sample_rate": 16000,
+    "channels": 1,
+    "transcript": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly. We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task. One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages. The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+    "source": "offline_windows_system_speech",
+    "voice": "Microsoft Zira Desktop",
+    "seed": 775,
+    "known_silence_intervals": [
+      {
+        "start": 0.0,
+        "end": 1.0,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 8.032125,
+        "end": 8.832125,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 16.3345,
+        "end": 17.1345,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 23.866625,
+        "end": 24.666625,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 32.73325,
+        "end": 33.53325,
+        "source": "inserted_digital_silence"
+      }
+    ],
+    "speech_chunks": [
+      {
+        "start": 1.0,
+        "end": 8.032125,
+        "text": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 8.832125,
+        "end": 16.3345,
+        "text": "We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 17.1345,
+        "end": 23.866625,
+        "text": "One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 24.666625,
+        "end": 32.73325,
+        "text": "The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      }
+    ],
+    "silence_is_zero_valued": true,
+    "human_performance_labels": null,
+    "sha256": "2aa67eb114d8f7daae8a5433ef6448aaa18035eb4ace2fc4327e9be5d0aad319"
+  },
+  {
+    "file": "audio/synthetic_15_fillers.wav",
+    "label": "SYNTHETIC",
+    "condition": "fillers",
+    "duration_sec": 49.9096875,
+    "sample_rate": 16000,
+    "channels": 1,
+    "transcript": "Um, I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly. Uh, We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task. You know, One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages. Basically, The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+    "source": "offline_windows_system_speech",
+    "voice": "Microsoft Zira Desktop",
+    "seed": 776,
+    "known_silence_intervals": [
+      {
+        "start": 0.0,
+        "end": 1.0,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 11.952375,
+        "end": 12.752375,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 24.22,
+        "end": 25.02,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 35.6025,
+        "end": 36.4025,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 49.1096875,
+        "end": 49.9096875,
+        "source": "inserted_digital_silence"
+      }
+    ],
+    "speech_chunks": [
+      {
+        "start": 1.0,
+        "end": 11.952375,
+        "text": "Um, I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 12.752375,
+        "end": 24.22,
+        "text": "Uh, We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 25.02,
+        "end": 35.6025,
+        "text": "You know, One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 36.4025,
+        "end": 49.1096875,
+        "text": "Basically, The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      }
+    ],
+    "silence_is_zero_valued": true,
+    "human_performance_labels": null,
+    "sha256": "2070ce4834dab56d3e6c531b4ed2d886002e985c1258ce75ac52fdee7b76ee79"
+  },
+  {
+    "file": "audio/synthetic_16_repeated_words.wav",
+    "label": "SYNTHETIC",
+    "condition": "repeated_words",
+    "duration_sec": 51.878875,
+    "sample_rate": 16000,
+    "channels": 1,
+    "transcript": "I am I am a software engineer. I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly. We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task. We built we built the prototype. One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages. The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+    "source": "offline_windows_system_speech",
+    "voice": "Microsoft Zira Desktop",
+    "seed": 777,
+    "known_silence_intervals": [
+      {
+        "start": 0.0,
+        "end": 1.0,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 13.902,
+        "end": 14.702,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 25.5645,
+        "end": 26.3645,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 38.5865625,
+        "end": 39.3865625,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 51.078875,
+        "end": 51.878875,
+        "source": "inserted_digital_silence"
+      }
+    ],
+    "speech_chunks": [
+      {
+        "start": 1.0,
+        "end": 13.902,
+        "text": "I am I am a software engineer. I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 14.702,
+        "end": 25.5645,
+        "text": "We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 26.3645,
+        "end": 38.5865625,
+        "text": "We built we built the prototype. One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 39.3865625,
+        "end": 51.078875,
+        "text": "The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      }
+    ],
+    "silence_is_zero_valued": true,
+    "human_performance_labels": null,
+    "sha256": "a99dfc81e5fbda3b3aa384fb75644d952adf76e4ad7000e8dad05ffc1ea9a574"
+  },
+  {
+    "file": "audio/synthetic_17_long_pauses.wav",
+    "label": "SYNTHETIC",
+    "condition": "long_pauses",
+    "duration_sec": 53.5648125,
+    "sample_rate": 16000,
+    "channels": 1,
+    "transcript": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly. We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task. One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages. The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+    "source": "offline_windows_system_speech",
+    "voice": "Microsoft Zira Desktop",
+    "seed": 778,
+    "known_silence_intervals": [
+      {
+        "start": 0.0,
+        "end": 1.0,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 11.2524375,
+        "end": 13.7524375,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 24.6149375,
+        "end": 27.1149375,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 36.8725,
+        "end": 39.3725,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 51.0648125,
+        "end": 53.5648125,
+        "source": "inserted_digital_silence"
+      }
+    ],
+    "speech_chunks": [
+      {
+        "start": 1.0,
+        "end": 11.2524375,
+        "text": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 13.7524375,
+        "end": 24.6149375,
+        "text": "We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 27.1149375,
+        "end": 36.8725,
+        "text": "One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 39.3725,
+        "end": 51.0648125,
+        "text": "The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      }
+    ],
+    "silence_is_zero_valued": true,
+    "human_performance_labels": null,
+    "sha256": "f7888927f8d8162acad384806c3e42e5edea90d777591e5dba8b9ad97e5b676a"
+  },
+  {
+    "file": "audio/synthetic_18_short_pauses.wav",
+    "label": "SYNTHETIC",
+    "condition": "short_pauses",
+    "duration_sec": 44.7648125,
+    "sample_rate": 16000,
+    "channels": 1,
+    "transcript": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly. We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task. One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages. The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+    "source": "offline_windows_system_speech",
+    "voice": "Microsoft Zira Desktop",
+    "seed": 779,
+    "known_silence_intervals": [
+      {
+        "start": 0.0,
+        "end": 1.0,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 11.2524375,
+        "end": 11.5524375,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 22.4149375,
+        "end": 22.7149375,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 32.4725,
+        "end": 32.7725,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 44.4648125,
+        "end": 44.7648125,
+        "source": "inserted_digital_silence"
+      }
+    ],
+    "speech_chunks": [
+      {
+        "start": 1.0,
+        "end": 11.2524375,
+        "text": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 11.5524375,
+        "end": 22.4149375,
+        "text": "We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 22.7149375,
+        "end": 32.4725,
+        "text": "One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 32.7725,
+        "end": 44.4648125,
+        "text": "The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      }
+    ],
+    "silence_is_zero_valued": true,
+    "human_performance_labels": null,
+    "sha256": "66434077125a617547401f3505c188d7e85870e9388f5408e6cb2a4d175c44ad"
+  },
+  {
+    "file": "audio/synthetic_19_silence.wav",
+    "label": "SYNTHETIC",
+    "condition": "silence",
+    "duration_sec": 30.0,
+    "sample_rate": 16000,
+    "channels": 1,
+    "transcript": "",
+    "source": "digital_silence",
+    "voice": null,
+    "seed": 780,
+    "known_silence_intervals": [
+      {
+        "start": 0.0,
+        "end": 30.0,
+        "source": "inserted_digital_silence"
+      }
+    ],
+    "speech_chunks": [],
+    "silence_is_zero_valued": true,
+    "human_performance_labels": null,
+    "sha256": "40abc924dc63f75aafb2400bb99fd66741e22eb9ff2450973a18db53a06286ac"
+  },
+  {
+    "file": "audio/synthetic_20_noisy.wav",
+    "label": "SYNTHETIC",
+    "condition": "noisy",
+    "duration_sec": 46.7648125,
+    "sample_rate": 16000,
+    "channels": 1,
+    "transcript": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly. We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task. One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages. The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+    "source": "offline_windows_system_speech",
+    "voice": "Microsoft Zira Desktop",
+    "seed": 781,
+    "known_silence_intervals": [
+      {
+        "start": 0.0,
+        "end": 1.0,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 11.2524375,
+        "end": 12.0524375,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 22.9149375,
+        "end": 23.7149375,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 33.4725,
+        "end": 34.2725,
+        "source": "inserted_digital_silence"
+      },
+      {
+        "start": 45.9648125,
+        "end": 46.7648125,
+        "source": "inserted_digital_silence"
+      }
+    ],
+    "speech_chunks": [
+      {
+        "start": 1.0,
+        "end": 11.2524375,
+        "text": "I am a software engineer who enjoys building useful tools. My recent project helps people practice technical interviews and explain their decisions clearly.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 12.0524375,
+        "end": 22.9149375,
+        "text": "We first spoke with users to understand the problem. I built a small prototype, wrote automated tests, and measured how quickly people could complete a task.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 23.7149375,
+        "end": 33.4725,
+        "text": "One challenge was choosing between speed and reliability. I discussed the trade off with my team and added a simple retry strategy with clear error messages.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      },
+      {
+        "start": 34.2725,
+        "end": 45.9648125,
+        "text": "The result was a working demonstration with a repeatable test process. Next I would collect consented feedback, review the limitations, and improve the most confusing steps.",
+        "timing_basis": "synthesized_chunk_bounds_not_word_alignment"
+      }
+    ],
+    "silence_is_zero_valued": false,
+    "human_performance_labels": null,
+    "sha256": "af599bb7b773c6b7af5131e3b659d42cc3d5c12454302a1b9dcec1f9515d30f7"
+  }
+]

@@ -61,3 +61,11 @@ model_cache/
 *.tflite
 *.task
 frontend/public/vision/
+
+# Keep model source trackable while distributing weights separately.
+!ml/models/
+ml/models/*
+!ml/models/*.py
+# Generated synthetic media are local QA assets; manifests/scripts are tracked.
+test_fixtures/synthetic/audio/
+test_fixtures/synthetic/video/

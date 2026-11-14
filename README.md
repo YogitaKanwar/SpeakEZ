@@ -2,7 +2,9 @@
 
 SpeakEZ is a communication-coaching capstone with a React/Vite frontend and FastAPI/SQLite backend. Member B workflows through B10 include real microphone recording, persistent feedback, browser-only MediaPipe camera estimates, optional LLM interviewing, resume preparation, replay, retry and progress views. **Speech scores remain simulated until Member A's actual scoring/fusion modules are integrated. Newly recorded audio receives no canned transcript. Camera estimates and local fallbacks are labelled separately.**
 
-See [current development status and remaining dependencies](docs/DEVELOPMENT_STATUS.md), [incoming Member A audit](docs/MEMBER_A_REMOTE_AUDIT.md), and the stage-specific notes under `docs/`. Earlier B2/B3 audit notes describe historical checkpoints.
+Current release evidence: [B1–B12 audit](docs/B1_B12_FINAL_AUDIT.md), [QA results](docs/FINAL_QA_REPORT.md), [ML status](docs/ML_INTEGRATION_STATUS.md), [release gates](docs/RELEASE_READINESS.md) and [deployment instructions](docs/DEPLOYMENT.md). The local simulated application is verified; real ML and public HTTPS acceptance remain blocked by external assets/runtime checks. Earlier stage notes describe historical checkpoints.
+
+The final sprint adds production anonymous bearer tokens, server-side Delete my data, rate/body limits, bounded reusable processing, Docker/HTTPS definitions, and 20 audio plus 7 video synthetic QA fixtures. Current automated results are 222 backend + 3 shared-ML passes (2 inference skips), 36 development browser passes and 10 production-token smoke passes. Generated media, local databases, model weights and secrets are not committed.
 
 Raw webcam video is never uploaded or recorded. Calibrated local Face/Pose Landmarker estimates are reduced to contract aggregates and timestamped events. A sample-button response is still explicitly simulated; it does not claim to measure the current webcam.
 
@@ -13,6 +15,23 @@ Raw webcam video is never uploaded or recorded. Calibrated local Face/Pose Landm
 - Python 3.11 or newer (`python` must resolve to that interpreter)
 
 The project defaults to `ML_MODE=mock`, `DEVICE=cpu` and `COMPUTE_TYPE=int8`. No GPU, paid service, or real-model dependencies are installed. Real mode has a prepared callable adapter and explicit blockers documented below.
+
+## Architecture and privacy boundary
+
+The browser records audio only, runs MediaPipe locally and retains at most three recent replay clips in tab memory. A same-origin frontend proxy calls FastAPI; it validates and converts audio into temporary 16 kHz mono WAVs, calls a bounded ML/PDF worker when configured, saves contract feedback in SQLite and deletes temporary files. An optional server-only LLM sees text/numerical context, never video frames. Mock results remain explicitly simulated.
+
+```mermaid
+flowchart LR
+  Browser -->|audio and numeric aggregates| Proxy[Frontend proxy]
+  Browser -->|local frames only| MediaPipe
+  Proxy --> API[FastAPI]
+  API --> SQLite
+  API --> Worker[Bounded reusable worker]
+  Worker --> ML[Member A modules and separately supplied models]
+  API -->|optional text only| LLM
+```
+
+Production requires `APP_ENV=production`, a private stable `APP_SECRET`, explicit HTTPS `CORS_ORIGINS` and issued anonymous identity tokens. A UUID alone is accepted only for local prototype compatibility. Delete my data removes the current identity's saved records and demo; backup/provider retention remains an operator responsibility. See the deployment runbook before exposing any service.
 
 The backend reads `backend\.env` when present. Its checked-in example contains:
 
@@ -135,7 +154,7 @@ The UTF-16 handoff is a test fixture, never an inference model or upload fallbac
 | `POST /resume/extract`, `/prepare` | Local PDF extraction, matcher adapter and grounded resume questions |
 | `GET /health` | Mode/device and explicit inference readiness limitations |
 
-The browser sends its random `X-User-ID` for persisted resources. This prototype identity is not production account authentication. The default database is `backend/speakez.db`; startup creates missing tables without dropping data. `DATABASE_URL` can select another SQLite file. Demo scores and histories never modify normal drill ratings. Resume full-text storage and external LLM tailoring are separate opt-ins. The backend never retains raw audio for replay; at most three recent clips remain in tab memory and vanish on reload. B11/B12 hardening and production deployment are still pending; no production service has been deployed.
+The browser sends `X-User-ID` and its issued anonymous `X-User-Token` for persisted resources. Production requires a valid signed token; local development retains UUID compatibility for existing records. This is anonymous access, not a named account or recovery service. The default database is `backend/speakez.db`; startup creates missing tables without dropping data. `DATABASE_URL` can select another SQLite file. Demo scores and histories never modify normal drill ratings. Resume full-text storage and external LLM tailoring are separate opt-ins. The backend never retains raw audio for replay; at most three recent clips remain in tab memory and vanish on reload. Privacy/security implementation and deployment packaging are present; the remaining B11/B12 human/runtime/HTTPS acceptance gates are documented. No production service has been deployed.
 
 ## B1 mock response notes
 

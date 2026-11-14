@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import tempfile
 import wave
+import array
 from pathlib import Path
 from collections.abc import Callable
 from typing import TypeVar
@@ -30,15 +31,18 @@ class AudioBodyLimit:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["path"] not in {"/api/audio/score", "/answers", "/resume/extract"}:
+        if scope["type"] != "http":
             return await self.app(scope, receive, send)
+        if scope["method"] not in {"POST", "PUT", "PATCH", "DELETE"}:
+            return await self.app(scope, receive, send)
+        limit = MAX_REQUEST_BYTES if scope["path"] in {"/api/audio/score", "/answers", "/resume/extract"} else 128 * 1024
         headers = dict(scope.get("headers", []))
         try:
             declared = int(headers.get(b"content-length", b"0"))
         except ValueError:
             declared = 0
-        if declared > MAX_REQUEST_BYTES:
-            response = JSONResponse({"detail": "Audio request exceeds the 10 MiB file limit."}, 413)
+        if declared > limit:
+            response = JSONResponse({"detail": "Request exceeds the upload or JSON size limit."}, 413)
             return await response(scope, receive, send)
         # Read at most the limit before parsing, so rejected chunked bodies cannot
         # strand multipart spool files. No user-supplied filename is written.
@@ -49,8 +53,8 @@ class AudioBodyLimit:
             if message["type"] == "http.disconnect":
                 return
             count += len(message.get("body", b""))
-            if count > MAX_REQUEST_BYTES:
-                response = JSONResponse({"detail": "Audio request exceeds the 10 MiB file limit."}, 413)
+            if count > limit:
+                response = JSONResponse({"detail": "Request exceeds the upload or JSON size limit."}, 413)
                 return await response(scope, receive, send)
             messages.append(message)
             if not message.get("more_body", False):
@@ -105,11 +109,17 @@ def validate_audio(upload: UploadFile, process: Callable[[Path, float], T] | Non
                     duration = audio.getnframes() / audio.getframerate()
                     if (audio.getframerate(), audio.getnchannels(), audio.getsampwidth()) != (16000, 1, 2):
                         raise HTTPException(422, "Audio normalization failed.")
+                    samples = array.array("h")
+                    samples.frombytes(audio.readframes(audio.getnframes()))
+                    peak = max((abs(sample) for sample in samples), default=0)
             except (wave.Error, EOFError) as exc:
                 raise HTTPException(422, "The file does not contain valid audio.") from exc
             if not MIN_DURATION_SEC <= duration <= MAX_DURATION_SEC:
                 raise HTTPException(422, "Record between 1 and 180 seconds of audio.")
             if process is not None:
-                return process(converted, duration)
+                result = process(converted, duration)
+                if hasattr(result, "flags") and peak <= 16:
+                    result.flags.append("silent_or_near_silent_audio")
+                return result
     finally:
         upload.file.close()

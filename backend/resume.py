@@ -2,6 +2,8 @@ import io
 import os
 import re
 import uuid
+import tempfile
+from pathlib import Path
 from typing import Annotated, Protocol, cast
 
 import pdfplumber
@@ -51,28 +53,57 @@ def extract_resume(file: Annotated[UploadFile, File()]):
             raise HTTPException(413, "Resume PDF must be at most 5 MiB.")
         if not data.startswith(b"%PDF-"):
             raise HTTPException(422, "This file is not a valid PDF.")
-        try:
-            with pdfplumber.open(io.BytesIO(data)) as document:
-                if len(document.pages) > 15:
-                    raise HTTPException(413, "Use a resume with at most 15 pages.")
-                text = "\n".join(page.extract_text() or "" for page in document.pages).strip()
-        except HTTPException:
-            raise
-        except Exception as error:
-            raise HTTPException(422, "Could not read this PDF. Check for password protection or paste the text instead.") from error
-        if not text:
-            raise HTTPException(422, "No text found. Scanned PDFs need OCR; paste editable resume text instead.")
-        if len(text) > 30000:
-            raise HTTPException(413, "Resume text exceeds 30,000 characters. Use a shorter document.")
+        import config
+        if config.ISOLATE_PROCESSING:
+            from processing_worker import deadline, worker
+            with tempfile.TemporaryDirectory(prefix="speakez-pdf-") as directory:
+                path = Path(directory) / "resume.pdf"
+                path.write_bytes(data)
+                text = worker.run("pdf", {"path": str(path)}, deadline("PDF_TIMEOUT_SECONDS", 15))
+        else:
+            text = parse_pdf_text(data)
         return {"text": text, "stored": False, "source": "local_pdfplumber"}
     finally:
         file.file.close()
 
 
-def match_resume(resume_text: str, jd_text: str):
+def parse_pdf_text(data: bytes) -> str:
     try:
-        function = cast(ResumeMatcher, load_processor(os.getenv("RESUME_MATCHER", "ml.api:match")))
-        result = MatchResult.model_validate(function(resume_text, jd_text))
+        with pdfplumber.open(io.BytesIO(data)) as document:
+            if len(document.pages) > 15:
+                raise HTTPException(413, "Use a resume with at most 15 pages.")
+            text = "\n".join(page.extract_text() or "" for page in document.pages).strip()
+    except HTTPException:
+        raise
+    except Exception as error:
+        raise HTTPException(422, "Could not read this PDF. Check for password protection or paste the text instead.") from error
+    if not text:
+        raise HTTPException(422, "No text found. Scanned PDFs need OCR; paste editable resume text instead.")
+    if len(text) > 30000:
+        raise HTTPException(413, "Resume text exceeds 30,000 characters. Use a shorter document.")
+    return text
+
+
+def match_resume(resume_text: str, jd_text: str):
+    import config
+    if config.ISOLATE_PROCESSING:
+        from processing_worker import deadline, worker
+        result = worker.run("resume", {"resume_text": resume_text, "jd_text": jd_text}, deadline("RESUME_TIMEOUT_SECONDS", 30))
+        return MatchResult.model_validate(result["match"]), result["source"], result["coverage"]
+    return match_resume_local(resume_text, jd_text)
+
+
+def match_resume_local(resume_text: str, jd_text: str):
+    try:
+        function = cast(ResumeMatcher, load_processor(os.getenv("RESUME_MATCHER", "ml.features.resume_match:match")))
+        raw = function(resume_text, jd_text)
+        if isinstance(raw, dict) and "match_score" in raw:
+            # Member A's actual A9 schema differs from the frontend contract.
+            raw = {"score": raw["match_score"], "matched_skills": raw["matched_skills"],
+                   "missing_skills": raw["missing_skills"],
+                   "supporting_lines": [{"skill": item["skill"], "line": line}
+                                        for item in raw["skill_evidence"] for line in item["resume_lines"]]}
+        result = MatchResult.model_validate(raw)
         if any(support.line not in resume_text for support in result.supporting_lines):
             raise ValueError("Matcher evidence is not present in the resume")
         return result, "member_a_matcher", None
