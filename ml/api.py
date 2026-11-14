@@ -22,6 +22,7 @@ from ml.features.audio_pipeline import extract
 from ml.features.relevance import relevance_score
 from ml.features.resume_match import match
 from ml.features.scoring import score_fluency_prosody, load_scoring_models
+from ml.models.adaptive import next_drill as _next_drill
 from ml.features.text_similarity import _get_model
 from ml.features.resume_match import _load_matcher
 
@@ -86,6 +87,11 @@ for _load_error in _model_load_errors:
 def match_resume_jd(resume_text: str, jd_text: str) -> dict[str, Any]:
     """Expose the CPU resume/JD matcher separately from audio scoring."""
     return match(resume_text, jd_text)
+
+
+def next_drill(user_state: dict, mode: str) -> dict[str, Any]:
+    """Expose the adaptive selector at B's configured ``ml.api:next_drill`` path."""
+    return _next_drill(user_state, mode)
 
 
 def _clamp_score(value: Any) -> float | None:
@@ -330,4 +336,4 @@ except Exception as _warm_error:
     print(f"SpeakEZ silent-model warm-up failed: {_warm_error}", file=sys.stderr)
 
 
-__all__ = ["process_audio", "match_resume_jd"]
+__all__ = ["process_audio", "match_resume_jd", "next_drill"]
