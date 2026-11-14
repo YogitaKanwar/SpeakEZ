@@ -44,8 +44,23 @@ class StructureInput(BaseModel):
     allow_llm: bool = False
 
 
+# Existing bank schema uses target_skill, the frontend's equivalent of skill.
+# Keep the file and its metadata intact; selection stays in its existing owner.
+QUESTION_BANK_SKILLS = frozenset({"self_introduction", "fluency", "structure", "relevance", "delivery"})
+
+
+def load_question_bank(path: Path | None = None) -> list[Question]:
+    raw = json.loads((path or Path(__file__).with_name("questions.json")).read_text(encoding="utf-8"))
+    if not isinstance(raw, list) or not raw:
+        raise ValueError("Question bank must be a nonempty list.")
+    bank = [Question.model_validate(item, strict=True) for item in raw]
+    if any(question.target_skill not in QUESTION_BANK_SKILLS for question in bank):
+        raise ValueError("Question bank contains an unsupported target_skill.")
+    return bank
+
+
 def bank_questions(body: QuestionInput) -> list[Question]:
-    bank = [Question.model_validate(item) for item in json.loads(Path(__file__).with_name("questions.json").read_text())]
+    bank = load_question_bank()
     candidates = sorted(bank, key=lambda question: (question.target_skill != body.target_skill if body.target_skill else False, abs(question.difficulty - body.difficulty), question.id))
     selected = []
     seen = set()

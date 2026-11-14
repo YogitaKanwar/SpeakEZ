@@ -100,7 +100,10 @@ def test_measured_ratings_are_passed_to_next_drill_and_dashboard_without_simulat
     monkeypatch.setenv("ADAPTIVE_PROCESSOR", f"{module.__name__}:next_drill")
     result = client.post("/next-drill", headers=auth, json={"mode": "focus_15"}).json()
     assert result["rating_source"] == "measured"
-    assert received == [({"skill_ratings": {"fluency": 82., "topic_match": 77.}, "score_source": "measured"}, "focus_15")]
+    # These answers target self_introduction, which has no matching observed
+    # score. Unrelated fluency/relevance ratings must not manufacture history.
+    assert received == [({"skill_ratings": {"fluency": 82., "topic_match": 77.}, "score_source": "measured",
+                          "skill_history": []}, "focus_15")]
     dashboard = client.get("/dashboard", headers=auth).json()
     assert dashboard["skill_source"] == "measured"
     assert dashboard["skill_ratings"] == {"fluency": 82, "topic_match": 77}

@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
 import database as db
+from adaptive_history import load_skill_history
 from interview import QuestionInput, bank_questions
 from llm import call_json
 from ml_service import load_processor
@@ -48,7 +49,8 @@ def choose_drill(user_id: str, body: DrillInput):
     with db.connection() as connection:
         source = rating_source(connection, user_id, body.source)
         ratings = connection.scalars(select(db.SkillRating).where(db.SkillRating.user_id == user_id, db.SkillRating.source == source)).all()
-        state = {"skill_ratings": {item.skill: item.rating for item in ratings}, "score_source": source}
+        state = {"skill_ratings": {item.skill: item.rating for item in ratings}, "score_source": source,
+                 "skill_history": load_skill_history(connection, user_id, source)}
     try:
         function = cast(AdaptiveProcessor, load_processor(os.getenv("ADAPTIVE_PROCESSOR", "ml.api:next_drill")))
         decision = DrillDecision.model_validate(function(state, body.mode))
