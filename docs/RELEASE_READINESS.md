@@ -19,7 +19,7 @@ Backend/frontend Dockerfiles, Compose development/production/HTTPS definitions, 
 | Manual acceptance | Automated synthetic-device coverage only | Complete Chrome/Edge × camera on/off × quiet/noisy × laptop/headset checks and 3–5 UX-only participant trials |
 | Containers | Docker absent | Install/use an approved Docker host, run config/build/up, verify readiness, SPA routes, persistence, upload, deletion and restart |
 | Public HTTPS | No deployment authorized or performed | Approve specific host/workspace/domain and any costs; set production secret/origin and deploy the reviewed revision |
-| Demo recording | Script/shot list prepared | Record the 3–4 minute demonstration after acceptance; label simulation and unavailable results honestly |
+| Demo recording | Local 234.96-second screen recording completed and verified; synthetic input/mock scoring labelled | Optional human review and approval before external sharing; public HTTPS demonstration still outstanding |
 
 ## Hosting inspection and approval boundary
 

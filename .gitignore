@@ -69,3 +69,7 @@ ml/models/*
 # Generated synthetic media are local QA assets; manifests/scripts are tracked.
 test_fixtures/synthetic/audio/
 test_fixtures/synthetic/video/
+
+# Final demo media, disposable database and capture intermediates stay local.
+demo/.work/
+demo/*.mp4

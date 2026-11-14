@@ -1,5 +1,7 @@
 # SpeakEZ demonstration script and slide outline
 
+The final local screen-recorded demonstration has now been created: `demo/SpeakEZ_Final_Demo.mp4` (234.96 seconds, generated media excluded from Git). See the executed [demo script](../demo/DEMO_SCRIPT.md), [shot list](../demo/DEMO_SHOT_LIST.md) and [verification report](../demo/DEMO_VERIFICATION.md). It shows the actual application with explicitly synthetic microphone input, mock scoring and offline TTS narration. The public HTTPS and real-model acceptance gates remain outstanding. The earlier planning outline below is retained for reference.
+
 Prepared script, not a recorded demonstration. Target length: 3–4 minutes. Use only disposable demo identities, no credentials, and no private resumes. Label simulated output visibly; replace model-result placeholders only with A's reproduced evidence.
 
 | Time | Shot | Narration/evidence |
