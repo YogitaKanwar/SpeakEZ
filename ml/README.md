@@ -186,3 +186,42 @@ CPU `int8`; the test suite has a mocked 10-second contract fixture:
 ```powershell
 python -m pytest ml\tests\test_audio_pipeline.py -q
 ```
+
+## Adaptive practice
+
+The adapter configured in B as `ml.api:next_drill` follows B's strict
+single-question return shape (`next_skill`, `difficulty`, `question_text`,
+`reason`). `ml.models.adaptive.adaptive_recommendation()` supplies the ML
+adaptive fields (`skill_ratings`, `next_skill`, `next_difficulty`,
+`next_question_type`), while `plan_drill()` builds 1, 3, or 6 questions for
+`drill_5`, `focus_15`, and `full_30`. Persist the returned `elo_ratings` from
+`update_user_state()` with the user state to carry Elo across answers. For the
+early-answer K schedule and two-answer difficulty streaks to persist, also save
+and pass back `answers_by_skill`, `difficulty_by_skill`, and
+`difficulty_streaks`; pass `relevance_available=False` when rubric relevance is
+not available. The module itself keeps no user state.
+
+`state_from_history()` replays chronologically ordered per-skill events. In the
+current backend schema, `skill_history` itself has `skill`, running `rating`,
+`answer_id`, and `created_at`; answer score and difficulty are in the linked
+`answers.response` JSON. Join those rows and pass the response JSON with each
+history event (the running `rating` is not an observed score).
+
+```python
+from ml.models.adaptive import next_drill, update_user_state
+
+decision = next_drill({"skill_ratings": {}, "score_source": "measured"}, "drill_5")
+state = update_user_state(
+    {"elo_ratings": {"fluency": 1000.0}, "skill_ratings": {}},
+    {"fluency": 82.0, "eye_contact": None},
+    difficulty=2,
+    webcam_enabled=False,
+)
+```
+
+Generate the deterministic 20-session strong/weak/improving simulations and
+rating/difficulty charts with:
+
+```powershell
+python ml\tools\simulate_adaptive.py
+```
