@@ -4,7 +4,7 @@ import type { ScoreResponse } from "./types";
 export type WebcamMetrics = ScoreResponse["webcam"];
 export type Features = { gaze_x: number; gaze_y: number; yaw: number; pitch: number; roll: number;
   shoulder_tilt: number; torso_lean: number; face_x: number; face_y: number; face_visible: number; pose_visible: number };
-export type Row = Features & { time_sec: number };
+export type Row = Features & { time_sec: number; gaze_forward?: boolean };
 export type Classifier = { version: 1; kind: "thresholds"; gaze: number; head: number; tilt: number; lean: number } |
   { version: 1; kind: "linear"; gaze_weights: Partial<Features>; posture_weights: Partial<Features>; gaze_bias: number; posture_bias: number };
 export const defaults: Classifier = { version: 1, kind: "thresholds", gaze: 0.22, head: 0.35, tilt: 0.18, lean: 0.28 };
@@ -28,6 +28,35 @@ export function parseClassifier(raw: unknown): Classifier {
   return item as Classifier;
 }
 export const cameraOff = (): WebcamMetrics => ({ enabled: false, gaze_ratio: null, head_pose_var: null, posture_score: null, away_events: null, slouch_events: null });
+
+// A conservative framing check, not a trained camera-eye-contact detector.
+// Use both eyes in their own coordinate system so head roll does not look like
+// vertical iris movement. Never learn a visibly averted or closed-eye baseline.
+export function gazeCalibrationIssue(face: FaceLandmarkerResult, features: Features): string | null {
+  const points = face.faceLandmarks[0];
+  if (!points) return "No face detected. Face the camera and improve the lighting.";
+  const matrix = face.facialTransformationMatrixes[0]?.data;
+  if (!matrix || !Array.from(matrix).every(Number.isFinite)) return "Head direction unavailable. Face the camera in even lighting.";
+  if (Math.abs(features.pitch) > .25 || Math.abs(features.yaw) > .25 || Math.abs(features.roll) > .25) {
+    return "Raise your head and face the camera straight on to calibrate.";
+  }
+  for (const [outer, inner, upper, lower, center] of [[33, 133, 159, 145, 468], [362, 263, 386, 374, 473]]) {
+    const a = points[outer], b = points[inner], top = points[upper], bottom = points[lower], iris = points[center];
+    if (![a, b, top, bottom, iris].every((point) => point && Number.isFinite(point.x) && Number.isFinite(point.y))) {
+      return "Eyes are not clear enough. Face the camera in even lighting.";
+    }
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const width = Math.hypot(dx, dy);
+    if (width < .005) return "Move closer so both eyes are visible.";
+    const ux = dx / width, uy = dy / width;
+    const height = Math.abs((bottom.x - top.x) * -uy + (bottom.y - top.y) * ux);
+    if (height / width < .12) return "Keep both eyes open and look at the camera lens.";
+    const horizontal = Math.abs((iris.x - (a.x + b.x) / 2) * ux + (iris.y - (a.y + b.y) / 2) * uy) / width;
+    const vertical = Math.abs((iris.x - (top.x + bottom.x) / 2) * -uy + (iris.y - (top.y + bottom.y) / 2) * ux) / height;
+    if (horizontal > .18 || vertical > .30) return "Look at the camera lens, rather than down or to the side, to calibrate.";
+  }
+  return null;
+}
 
 export function extractFeatures(face: FaceLandmarkerResult, pose: PoseLandmarkerResult): Features {
   const points = face.faceLandmarks[0];
@@ -54,14 +83,14 @@ export function extractFeatures(face: FaceLandmarkerResult, pose: PoseLandmarker
 export function mean(rows: Features[]): Features {
   return Object.fromEntries(featureNames.map((key) => [key, rows.reduce((sum, row) => sum + row[key], 0) / Math.max(1, rows.length)])) as Features;
 }
-export function classify(row: Features, neutral: Features, classifier: Classifier) {
+export function classify(row: Features & { gaze_forward?: boolean }, neutral: Features, classifier: Classifier) {
   const delta = Object.fromEntries(featureNames.map((key) => [key, row[key] - neutral[key]])) as Features;
   delta.face_visible = row.face_visible; delta.pose_visible = row.pose_visible;
   if (classifier.kind === "linear") {
     const dot = (weights: Partial<Features>, bias: number) => Object.entries(weights).reduce((sum, [key, weight]) => sum + delta[key as keyof Features] * (weight ?? 0), bias) >= 0;
-    return { looking: Boolean(row.face_visible) && dot(classifier.gaze_weights, classifier.gaze_bias), upright: Boolean(row.pose_visible) && dot(classifier.posture_weights, classifier.posture_bias) };
+    return { looking: Boolean(row.face_visible) && row.gaze_forward !== false && dot(classifier.gaze_weights, classifier.gaze_bias), upright: Boolean(row.pose_visible) && dot(classifier.posture_weights, classifier.posture_bias) };
   }
-  return { looking: Boolean(row.face_visible) && Math.hypot(delta.gaze_x, delta.gaze_y) <= classifier.gaze && Math.abs(delta.yaw) < classifier.head && Math.abs(delta.pitch) < classifier.head,
+  return { looking: Boolean(row.face_visible) && row.gaze_forward !== false && Math.hypot(delta.gaze_x, delta.gaze_y) <= classifier.gaze && Math.abs(delta.yaw) < classifier.head && Math.abs(delta.pitch) < classifier.head,
     upright: Boolean(row.pose_visible) && Math.abs(delta.shoulder_tilt) < classifier.tilt && Math.abs(delta.torso_lean) < classifier.lean };
 }
 
@@ -70,6 +99,7 @@ export function aggregate(rows: Row[], neutral: Features | null, duration: numbe
   const valid = rows.filter((row) => row.time_sec >= 0 && row.time_sec <= duration);
   if (!valid.length) return cameraOff();
   const states = valid.map((row) => classify(row, neutral, classifier));
+  const postureAvailable = Boolean(neutral.pose_visible);
   function events(key: "looking" | "upright") {
     const output: { start: number; end: number }[] = [];
     let start: number | null = null;
@@ -84,8 +114,8 @@ export function aggregate(rows: Row[], neutral: Features | null, duration: numbe
   const average = angles.reduce((sum, value) => sum + value, 0) / Math.max(1, angles.length);
   return { enabled: true, gaze_ratio: states.filter((state) => state.looking).length / states.length,
     head_pose_var: angles.reduce((sum, value) => sum + (value - average) ** 2, 0) / Math.max(1, angles.length),
-    posture_score: states.filter((state) => state.upright).length / states.length,
-    away_events: events("looking"), slouch_events: events("upright") };
+    posture_score: postureAvailable ? states.filter((state) => state.upright).length / states.length : null,
+    away_events: events("looking"), slouch_events: postureAvailable ? events("upright") : null };
 }
 
 export function captureCsv(rows: Row[], label: string): string {

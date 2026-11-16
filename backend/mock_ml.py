@@ -212,6 +212,6 @@ def score_recording(request: ScoreRequest, duration_sec: float) -> ScoreResponse
     if request.webcam_metrics is not None:
         data["webcam"] = request.webcam_metrics.model_dump()
         data["scores"]["eye_contact"] = request.webcam_metrics.gaze_ratio * 100 if request.webcam_enabled else None
-        data["scores"]["posture"] = request.webcam_metrics.posture_score * 100 if request.webcam_enabled else None
+        data["scores"]["posture"] = request.webcam_metrics.posture_score * 100 if request.webcam_enabled and request.webcam_metrics.posture_score is not None else None
         data["flags"].append("webcam_browser_estimates" if request.webcam_enabled else "camera_off")
     return ScoreResponse.model_validate(data)

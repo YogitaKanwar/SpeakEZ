@@ -25,8 +25,10 @@ class ScoreRequest(BaseModel):
         if self.webcam_metrics and not self.webcam_enabled and any(value is not None for value in self.webcam_metrics.model_dump(exclude={"enabled"}).values()):
             raise ValueError("Camera-off metrics must be null")
         if self.webcam_metrics and self.webcam_enabled:
-            if any(value is None for value in self.webcam_metrics.model_dump(exclude={"enabled"}).values()):
-                raise ValueError("Camera-on aggregates must be complete")
+            if any(getattr(self.webcam_metrics, key) is None for key in ("gaze_ratio", "head_pose_var", "away_events")):
+                raise ValueError("Camera-on gaze aggregates must be complete")
+            if (self.webcam_metrics.posture_score is None) != (self.webcam_metrics.slouch_events is None):
+                raise ValueError("Posture score and events must be supplied together")
             if not math.isfinite(self.webcam_metrics.head_pose_var):
                 raise ValueError("Head pose variance must be finite")
         return self
@@ -165,8 +167,11 @@ class ScoreResponse(AnswerRecord, Speech):
                 raise ValueError("webcam metrics must be null when webcam is disabled")
             if self.scores.eye_contact is not None or self.scores.posture is not None:
                 raise ValueError("camera-dependent scores must be null when webcam is disabled")
-        elif self.scores.eye_contact is None or self.scores.posture is None:
-            raise ValueError("camera-dependent scores must be present when webcam is enabled")
+        else:
+            if self.scores.eye_contact is None:
+                raise ValueError("Eye contact score must be present when webcam is enabled")
+            if (self.webcam.posture_score is None) != (self.scores.posture is None):
+                raise ValueError("Posture score must match posture availability")
         return self
 
 

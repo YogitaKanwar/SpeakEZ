@@ -184,15 +184,17 @@ def process_audio(
     if webcam_enabled:
         if not isinstance(camera, dict) or not all(
             camera.get(key) is not None
-            for key in ("gaze_ratio", "head_pose_var", "posture_score", "away_events", "slouch_events")
+            for key in ("gaze_ratio", "head_pose_var", "away_events")
         ):
-            raise ValueError("Camera is enabled but complete browser webcam aggregates were not supplied")
-        webcam = {key: camera[key] for key in (
+            raise ValueError("Camera is enabled but complete browser gaze aggregates were not supplied")
+        if (camera.get("posture_score") is None) != (camera.get("slouch_events") is None):
+            raise ValueError("Posture score and events must be supplied together")
+        webcam = {key: camera.get(key) for key in (
             "enabled", "gaze_ratio", "head_pose_var", "posture_score", "away_events", "slouch_events"
         )}
         webcam["enabled"] = True
         eye_contact = 100.0 * float(webcam["gaze_ratio"])
-        posture = 100.0 * float(webcam["posture_score"])
+        posture = 100.0 * float(webcam["posture_score"]) if webcam["posture_score"] is not None else None
         flags.append("webcam_browser_estimates")
     else:
         webcam = {"enabled": False, "gaze_ratio": None, "head_pose_var": None,

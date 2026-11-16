@@ -100,3 +100,21 @@ def test_incomplete_or_nonfinite_camera_aggregates_are_422(client, field, value)
     response = client.post("/answers", headers=auth, files={"audio": ("a.wav", wav_bytes(), "audio/wav")},
                            data={"metadata": json.dumps({"session_id": session["id"], "webcam_enabled": True, "webcam_metrics": metrics})})
     assert response.status_code == 422
+
+
+def test_gaze_only_calibration_preserves_unavailable_posture(client):
+    auth = headers()
+    session = client.post("/sessions", headers=auth, json={"camera_enabled": True}).json()
+    metrics = {"enabled": True, "gaze_ratio": .8, "head_pose_var": .02,
+               "posture_score": None, "away_events": [], "slouch_events": None}
+    metadata = {"session_id": session["id"], "webcam_enabled": True, "webcam_metrics": metrics}
+    response = client.post("/answers", headers=auth, files={"audio": ("a.wav", wav_bytes(), "audio/wav")},
+                           data={"metadata": json.dumps(metadata)})
+    assert response.status_code == 200, response.text
+    assert response.json()["scores"]["eye_contact"] == 80
+    assert response.json()["scores"]["posture"] is None
+    assert response.json()["webcam"] == metrics
+    metrics["slouch_events"] = []
+    response = client.post("/answers", headers=auth, files={"audio": ("a.wav", wav_bytes(), "audio/wav")},
+                           data={"metadata": json.dumps(metadata)})
+    assert response.status_code == 422
