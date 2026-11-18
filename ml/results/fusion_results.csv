@@ -1,0 +1,13 @@
+validation,model,n,mae,spearman,live_selected
+leave_one_speaker_out,ridge_max5_exploratory,24,30.333863247652676,0.2870138360113652,False
+leave_one_speaker_out,predict_mean,24,24.166666666666668,-0.41337576970244394,False
+leave_one_speaker_out,mean_fluency_prosody,24,18.753541666666667,0.6459151656633964,True
+leave_one_speaker_out,calibrated_mean,24,25.36424784389979,0.6309034054021824,False
+leave_one_speaker_out,calibrated_mean_filler_penalty,24,25.422890846769466,0.6071868833752295,False
+leave_one_speaker_out,fluency_model_alone,24,19.132916666666667,0.6441587682040805,False
+leave_one_clip_out,ridge_max5_exploratory,24,18.962633842661997,0.4720318171911292,False
+leave_one_clip_out,predict_mean,24,20.797101449275363,-0.9999999999999999,False
+leave_one_clip_out,mean_fluency_prosody,24,18.753541666666667,0.6459151656633964,True
+leave_one_clip_out,calibrated_mean,24,16.171240982813877,0.618251905679172,False
+leave_one_clip_out,calibrated_mean_filler_penalty,24,15.080658330074579,0.6169346075846851,False
+leave_one_clip_out,fluency_model_alone,24,19.132916666666667,0.6441587682040805,False

@@ -1,0 +1,7 @@
+intended_style,n,human_mean_1_to_5,prediction_mean_1_to_5
+calm,6,3.733333333333333,3.6159166666666667
+energetic,6,3.5,3.582875
+rushed,4,2.0625,3.405625
+hesitant,4,1.375,3.3741250000000003
+monotone,2,2.5,3.6835000000000004
+vague,2,3.375,3.42075

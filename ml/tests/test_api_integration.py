@@ -6,7 +6,16 @@ from pathlib import Path
 
 import pytest
 
-from ml.api import process_audio
+from ml.api import _DELIVERY_MODEL, _say_show_mismatch, process_audio
+from ml.models.delivery import score_delivery
+
+
+def test_say_vs_show_requires_rubric_and_low_delivery_or_gaze() -> None:
+    assert _say_show_mismatch(85, 45, False, None)
+    assert _say_show_mismatch(85, 80, True, 30)
+    assert not _say_show_mismatch(None, 20, False, None)
+    assert not _say_show_mismatch(60, 20, False, None)
+    assert not _say_show_mismatch(85, 80, False, None)
 
 
 def test_process_audio_on_myclip_matches_frozen_shape() -> None:
@@ -53,6 +62,21 @@ def test_process_audio_on_myclip_matches_frozen_shape() -> None:
     ))
     assert "relevance_needs_rubric" in result["flags"]
     assert "relevance" not in result["adaptive"]["skill_ratings"]
-    assert result["scores"]["delivery_overall"] == pytest.approx(
-        (result["scores"]["fluency"] + result["scores"]["prosody"]) / 2.0
-    )
+    assert result["scores"]["delivery_overall"] is not None
+    assert 0 <= result["scores"]["delivery_overall"] <= 100
+    assert result["webcam"]["enabled"] is False
+    assert "camera_fusion_fixed_rule_not_learned" not in result["flags"]
+    if "fusion_model_unavailable_fallback_mean" not in result["flags"]:
+        expected, metadata = score_delivery(
+            _DELIVERY_MODEL,
+            {
+                "fluency_score": result["scores"]["fluency"],
+                "prosody_score": result["scores"]["prosody"],
+                "filler_rate": result["audio_features"]["filler_rate"],
+            },
+            webcam_enabled=False,
+        )
+        assert metadata["variant"] == "audio_only"
+        assert result["scores"]["delivery_overall"] == pytest.approx(expected)
+        assert "delivery_explanations_from_simple_model" in result["flags"]
+        assert result["explanations"]
