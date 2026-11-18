@@ -12,3 +12,10 @@ results/features/
 *.wav
 *.mp4
 *.npy
+samples/interviews/
+*.m4a
+*.mp4
+*.wav
+samples/interviews/rating_key_PRIVATE.csv
+results/fusion_audio_features.csv
+

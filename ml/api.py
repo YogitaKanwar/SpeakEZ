@@ -22,6 +22,7 @@ from ml.features.audio_pipeline import extract
 from ml.features.relevance import relevance_score
 from ml.features.resume_match import match
 from ml.features.scoring import score_fluency_prosody, load_scoring_models
+from ml.models.delivery import explain_delivery, load_delivery_model, score_delivery
 from ml.models.adaptive import next_drill as _next_drill
 from ml.features.text_similarity import _get_model
 from ml.features.resume_match import _load_matcher
@@ -30,6 +31,7 @@ _RELEVANCE_CONFIG = json.loads(
     (Path(__file__).resolve().parent / "config" / "relevance_weights.json").read_text(encoding="utf-8")
 )["relevance"]
 _TOPIC_MATCH_THRESHOLD = float(_RELEVANCE_CONFIG["topic_match_similarity_threshold"])
+_DELIVERY_MODEL = load_delivery_model()
 
 
 def _warm_audio_models() -> None:
@@ -100,6 +102,20 @@ def _clamp_score(value: Any) -> float | None:
     return round(min(100.0, max(0.0, float(value))), 2)
 
 
+def _say_show_mismatch(
+    relevance_score_value: float | None,
+    delivery_score: float | None,
+    webcam_enabled: bool,
+    eye_contact_score: float | None,
+) -> bool:
+    """Flag a strong rubric relevance score paired with weak delivery or gaze."""
+    if relevance_score_value is None or relevance_score_value < 70.0:
+        return False
+    weak_delivery = delivery_score is not None and delivery_score < 50.0
+    weak_gaze = webcam_enabled and eye_contact_score is not None and eye_contact_score < 40.0
+    return weak_delivery or weak_gaze
+
+
 def process_audio(
     audio_path: str,
     *,
@@ -156,7 +172,11 @@ def process_audio(
         raise TypeError("assess_answer must return a dictionary")
     rubric_score = feedback.get("relevance_rubric_score")
     relevance_started = time.perf_counter()
-    relevance_result = relevance_score(question, speech["transcript"], rubric_score=rubric_score) if question and speech["transcript"].strip() else None
+    relevance_result = (
+        relevance_score(question, speech["transcript"], rubric_score=rubric_score)
+        if question and speech["transcript"].strip() and not metadata.get("skip_relevance", False)
+        else None
+    )
     stage_timings["relevance_sec"] = time.perf_counter() - relevance_started
     topic_match_flag = None
     if relevance_result is not None:
@@ -184,17 +204,15 @@ def process_audio(
     if webcam_enabled:
         if not isinstance(camera, dict) or not all(
             camera.get(key) is not None
-            for key in ("gaze_ratio", "head_pose_var", "away_events")
+            for key in ("gaze_ratio", "head_pose_var", "posture_score", "away_events", "slouch_events")
         ):
-            raise ValueError("Camera is enabled but complete browser gaze aggregates were not supplied")
-        if (camera.get("posture_score") is None) != (camera.get("slouch_events") is None):
-            raise ValueError("Posture score and events must be supplied together")
-        webcam = {key: camera.get(key) for key in (
+            raise ValueError("Camera is enabled but complete browser webcam aggregates were not supplied")
+        webcam = {key: camera[key] for key in (
             "enabled", "gaze_ratio", "head_pose_var", "posture_score", "away_events", "slouch_events"
         )}
         webcam["enabled"] = True
         eye_contact = 100.0 * float(webcam["gaze_ratio"])
-        posture = 100.0 * float(webcam["posture_score"]) if webcam["posture_score"] is not None else None
+        posture = 100.0 * float(webcam["posture_score"])
         flags.append("webcam_browser_estimates")
     else:
         webcam = {"enabled": False, "gaze_ratio": None, "head_pose_var": None,
@@ -207,8 +225,23 @@ def process_audio(
     repetition_fraction = float(features["repetition_rate"])
     disfluency = _clamp_score(100.0 / (1.0 + 0.12 * filler_rate + 4.0 * repetition_fraction))
     structure = _clamp_score(feedback.get("score"))
-    overall_inputs = [v for v in (fluency, prosody) if v is not None]
-    delivery = _clamp_score(sum(overall_inputs) / len(overall_inputs)) if overall_inputs else None
+    fusion_features = {
+        **features,
+        "fluency_score": fluency,
+        "prosody_score": prosody,
+    }
+    delivery, delivery_metadata = score_delivery(
+        _DELIVERY_MODEL,
+        fusion_features,
+        webcam_enabled=webcam_enabled,
+        gaze_ratio=float(webcam["gaze_ratio"]) if webcam_enabled else None,
+        posture_score=float(webcam["posture_score"]) if webcam_enabled else None,
+    )
+    if delivery is None:
+        available_scores = [value for value in (fluency, prosody) if value is not None]
+        delivery = sum(available_scores) / len(available_scores) if available_scores else None
+        flags.append("fusion_model_unavailable_fallback_mean")
+    delivery = _clamp_score(delivery)
     if structure is None:
         flags.append("unavailable_structure")
     else:
@@ -216,12 +249,34 @@ def process_audio(
     if delivery is None:
         flags.append("unavailable_delivery_overall")
     if relevance_result is None:
-        flags.append("unavailable_relevance_empty_transcript")
+        flags.append(
+            "relevance_skipped_no_rubric_callback"
+            if metadata.get("skip_relevance", False)
+            else "unavailable_relevance_empty_transcript"
+        )
     elif relevance_result["score_type"] == "topic_match":
         flags.append(f"relevance_topic_match_{topic_match_flag}")
+    explanations = explain_delivery(
+        _DELIVERY_MODEL,
+        fusion_features,
+        filler_events=speech["filler_events"],
+        webcam_enabled=webcam_enabled,
+    )
+    if explanations:
+        flags.append("delivery_explanations_from_simple_model")
+    else:
+        flags.append("explanations_unavailable_model_attribution")
+    if delivery_metadata.get("camera_weight_source") == "fixed_rule_config_not_learned":
+        flags.append("camera_fusion_fixed_rule_not_learned")
+    rubric_relevance_score = (
+        relevance_result["relevance_score"]
+        if relevance_result is not None and relevance_result["score_type"] == "relevance"
+        else None
+    )
+    if _say_show_mismatch(rubric_relevance_score, delivery, webcam_enabled, eye_contact):
+        flags.append("say_vs_show_mismatch")
     flags.extend([
-        "explanations_unavailable_model_attribution", "adaptive_fallback",
-        "vocal_assertiveness_unavailable", "vocal_energy_unavailable",
+        "adaptive_fallback", "vocal_assertiveness_unavailable", "vocal_energy_unavailable",
     ])
     flags.append("disfluency_heuristic")
 
@@ -274,7 +329,7 @@ def process_audio(
         "duration_sec": None,
         "scores": scores,
         "webcam": webcam,
-        "explanations": [],
+        "explanations": explanations,
         "adaptive": {
             "skill_ratings": ratings,
             "next_skill": next_skill,

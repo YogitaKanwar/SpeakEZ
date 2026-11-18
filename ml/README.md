@@ -187,6 +187,26 @@ CPU `int8`; the test suite has a mocked 10-second contract fixture:
 python -m pytest ml\tests\test_audio_pipeline.py -q
 ```
 
+## Interview delivery fusion (A10)
+
+The resumable training command joins the 24 anonymized rating IDs to the private
+key locally, runs `ml.api.process_audio`, compares a raw mean and two small
+calibrated models, and selects the live delivery score by leave-one-speaker-out
+MAE. Ridge with at most five CV-selected features remains an exploratory row.
+Both leave-one-speaker-out and leave-one-clip-out metrics, out-of-fold
+predictions, style means, and a scatter plot are saved under `ml/results/`:
+
+```powershell
+python -m ml.tools.train_fusion
+```
+
+The script resumes from `results/fusion_audio_features.csv` (git-ignored). If
+you have the original interview script, map script numbers to their question
+text in `ml/config/fusion_questions.json` or pass `--questions-json path.json`;
+without that mapping it uses empty prompts and skips relevance. `fusion.json`
+sets the fixed 20% camera rule; webcam aggregates are never used to fit the
+audio model. Live webcam-off scoring always uses the audio-only model.
+
 ## Adaptive practice
 
 The adapter configured in B as `ml.api:next_drill` follows B's strict
