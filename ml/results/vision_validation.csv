@@ -1,0 +1,7 @@
+task,model,validation,n,accuracy,f1,confusion_matrix_labels_0_1,best_cv_model,browser_exported_model
+gaze,logistic_regression,leave_one_person_out,653,0.6324655436447167,0.6491228070175439,"[[191, 161], [79, 222]]",False,False
+gaze,decision_tree_depth3,leave_one_person_out,653,0.7243491577335375,0.6808510638297872,"[[281, 71], [109, 192]]",True,False
+gaze,browser_threshold_rule,leave_one_person_out,653,0.7687595712098009,0.7520525451559934,"[[273, 79], [72, 229]]",False,False
+posture,logistic_regression,leave_one_person_out,201,0.8208955223880597,0.8448275862068966,"[[67, 33], [3, 98]]",False,True
+posture,decision_tree_depth3,leave_one_person_out,201,0.8507462686567164,0.8469387755102041,"[[88, 12], [18, 83]]",True,False
+posture,browser_threshold_rule,leave_one_person_out,201,0.5422885572139303,0.16363636363636364,"[[100, 0], [92, 9]]",False,False

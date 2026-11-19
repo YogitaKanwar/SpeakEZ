@@ -10,6 +10,7 @@ from __future__ import annotations
 import sys
 import time
 import json
+import re
 from pathlib import Path
 from typing import Callable, Any
 
@@ -102,6 +103,21 @@ def _clamp_score(value: Any) -> float | None:
     return round(min(100.0, max(0.0, float(value))), 2)
 
 
+def _normalize_explanation_impacts(
+    explanations: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Convert signed score-point impacts to shares while preserving their text/sign."""
+    total = sum(abs(float(item["impact"])) for item in explanations)
+    normalized = []
+    for item in explanations:
+        points = abs(float(item["impact"]))
+        normalized.append({
+            **item,
+            "impact": round(points / total, 3) if total > 0 else 0.0,
+        })
+    return normalized
+
+
 def _say_show_mismatch(
     relevance_score_value: float | None,
     delivery_score: float | None,
@@ -147,6 +163,26 @@ def process_audio(
     )
     speech = extracted["speech"]
     features = dict(extracted["audio_features"])
+
+    # The frozen backend contract requires all pause events to exceed 0.7 s
+    # and timed-word tokens to match the returned transcript exactly.
+    speech["pause_events"] = [
+        event for event in speech["pause_events"]
+        if float(event["end"]) - float(event["start"]) > 0.7 + 1e-8
+    ]
+    if speech["pause_events"]:
+        features["avg_pause_sec"] = sum(
+            float(event["end"]) - float(event["start"])
+            for event in speech["pause_events"]
+        ) / len(speech["pause_events"])
+    else:
+        features["avg_pause_sec"] = 0.0
+    transcript_tokens = re.findall(r"[\w']+", speech["transcript"].lower())
+    timed_tokens = re.findall(
+        r"[\w']+", " ".join(word["word"] for word in speech["words"]).lower()
+    )
+    if transcript_tokens != timed_tokens:
+        speech["transcript"] = " ".join(word["word"] for word in speech["words"])
 
     # Use one transcript and one word alignment for both trained scoring paths.
     features["transcript_words"] = speech["words"]
@@ -262,6 +298,7 @@ def process_audio(
         filler_events=speech["filler_events"],
         webcam_enabled=webcam_enabled,
     )
+    explanations = _normalize_explanation_impacts(explanations)
     if explanations:
         flags.append("delivery_explanations_from_simple_model")
     else:

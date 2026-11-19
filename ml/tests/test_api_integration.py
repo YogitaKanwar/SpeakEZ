@@ -6,7 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from ml.api import _DELIVERY_MODEL, _say_show_mismatch, process_audio
+from ml.api import (
+    _DELIVERY_MODEL,
+    _normalize_explanation_impacts,
+    _say_show_mismatch,
+    process_audio,
+)
 from ml.models.delivery import score_delivery
 
 
@@ -16,6 +21,22 @@ def test_say_vs_show_requires_rubric_and_low_delivery_or_gaze() -> None:
     assert not _say_show_mismatch(None, 20, False, None)
     assert not _say_show_mismatch(60, 20, False, None)
     assert not _say_show_mismatch(85, 80, False, None)
+
+
+def test_explanation_impacts_are_normalized_shares() -> None:
+    source = [
+        {"feature": "fluency", "direction": "down", "impact": -6.0, "text": "down six points"},
+        {"feature": "prosody", "direction": "up", "impact": 4.0, "text": "up four points"},
+    ]
+    normalized = _normalize_explanation_impacts(source)
+
+    assert [item["impact"] for item in normalized] == [0.6, 0.4]
+    assert all(0 <= item["impact"] <= 1 for item in normalized)
+    assert [item["direction"] for item in normalized] == ["down", "up"]
+    assert [item["text"] for item in normalized] == ["down six points", "up four points"]
+    assert [item["impact"] for item in _normalize_explanation_impacts([
+        {"impact": 0.0}, {"impact": 0.0},
+    ])] == [0.0, 0.0]
 
 
 def test_process_audio_on_myclip_matches_frozen_shape() -> None:
@@ -64,6 +85,7 @@ def test_process_audio_on_myclip_matches_frozen_shape() -> None:
     assert "relevance" not in result["adaptive"]["skill_ratings"]
     assert result["scores"]["delivery_overall"] is not None
     assert 0 <= result["scores"]["delivery_overall"] <= 100
+    assert all(0 <= item["impact"] <= 1 for item in result["explanations"])
     assert result["webcam"]["enabled"] is False
     assert "camera_fusion_fixed_rule_not_learned" not in result["flags"]
     if "fusion_model_unavailable_fallback_mean" not in result["flags"]:

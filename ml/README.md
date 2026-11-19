@@ -207,6 +207,15 @@ without that mapping it uses empty prompts and skips relevance. `fusion.json`
 sets the fixed 20% camera rule; webcam aggregates are never used to fit the
 audio model. Live webcam-off scoring always uses the audio-only model.
 
+## Camera classifiers (A8)
+
+Capture validation uses leave-one-person-out while both timestamp series are
+present. Gaze stays on the browser's threshold rules (`gaze=0.22`,
+`head=0.35`, `tilt=0.18`, `lean=0.28`); posture uses the posture-only logistic
+weights in `ml/models/vision_classifier.json`. That file follows the browser v1
+linear classifier shape and has empty gaze weights. The current frontend still
+uses its `defaults` object directly and does not load the export automatically.
+
 ## Adaptive practice
 
 The adapter configured in B as `ml.api:next_drill` follows B's strict
