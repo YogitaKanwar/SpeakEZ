@@ -9,7 +9,7 @@ for (const [name, url] of Object.entries({
 })) {
   const destination = resolve(root, name);
   try { await access(destination); continue; } catch { /* Download only missing assets. */ }
-  const response = await fetch(url, { signal: AbortSignal.timeout(90000) });
+  const response = await fetch(url, { signal: AbortSignal.timeout(300000) });
   if (!response.ok) throw new Error(`MediaPipe asset download failed: ${name} (${response.status})`);
   await writeFile(destination, new Uint8Array(await response.arrayBuffer()));
   console.log(`Prepared local MediaPipe asset: ${name}`);
