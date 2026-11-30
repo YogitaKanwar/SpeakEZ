@@ -177,3 +177,17 @@ frontend/  React, Vite, Tailwind CSS, and Recharts
 backend/   FastAPI API, Pydantic contract models, deterministic mock, and pytest tests
 ml/        Reserved for later ML work; no real models are included in B1
 ```
+
+## Run with Docker
+
+From the repository root, run:
+
+```powershell
+docker compose up --build
+```
+
+Then open [http://localhost:3000](http://localhost:3000). Docker demo mode needs no `.env` file, API keys, or GPU. It runs the backend with `ML_MODE=mock`, so responses are explicitly labelled as simulated. SQLite data is stored in the named `speakez-data` volume.
+
+The first build needs internet access to install the frontend packages and download the MediaPipe WASM and landmark model assets. Real-mode setup, including model weights, device configuration, and optional LLM credentials, is documented separately in [the deployment runbook](docs/DEPLOYMENT.md) and [the ML integration handoff](docs/ML_HANDOFF.md).
+
+Stop the stack with `docker compose down`; this preserves the named data volume.

@@ -11,6 +11,7 @@
 **/playwright-report
 **/*.db
 **/*.sqlite*
+**/*.py[cod]
 **/*.wav
 **/*.mp4
 **/*.webm

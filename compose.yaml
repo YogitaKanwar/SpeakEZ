@@ -1,39 +1,33 @@
 services:
   backend:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
-      args:
-        INSTALL_ML: ${INSTALL_ML:-false}
+    build: ./backend
     environment:
       APP_ENV: development
-      ML_MODE: ${ML_MODE:-mock}
-      ML_WARMUP: ${ML_WARMUP:-false}
-      DATABASE_URL: sqlite:////data/speakez.db
+      ML_MODE: mock
       DEVICE: cpu
       COMPUTE_TYPE: int8
-      CORS_ORIGINS: http://localhost:8080
-      ISOLATE_PROCESSING: "true"
-      ML_TIMEOUT_SECONDS: "120"
-      PDF_TIMEOUT_SECONDS: "15"
-      LLM_ENDPOINT: ${LLM_ENDPOINT:-}
-      LLM_MODEL: ${LLM_MODEL:-}
-      LLM_API_KEY: ${LLM_API_KEY:-}
+      ML_WARMUP: "false"
+      LLM_ENDPOINT: ""
+      LLM_MODEL: ""
+      LLM_API_KEY: ""
+      DATABASE_URL: sqlite:////data/speakez.db
+      CORS_ORIGINS: http://localhost:3000
     volumes:
       - speakez-data:/data
-    mem_limit: 6g
-    cpus: 2
-    pids_limit: 128
-    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
   frontend:
-    build:
-      context: .
-      dockerfile: frontend/Dockerfile
+    build: ./frontend
+    environment:
+      BACKEND_URL: http://backend:8000
     ports:
-      - "127.0.0.1:8080:8080"
+      - "3000:80"
     depends_on:
       backend:
         condition: service_healthy
-    restart: unless-stopped
 volumes:
   speakez-data:
