@@ -25,8 +25,8 @@ Create a private environment file outside Git with `APP_SECRET` (at least 32 ran
 After approval, DNS and firewall review, validate then start:
 
 ```powershell
-docker compose -f compose.yaml -f compose.production.yaml -f compose.https.yaml config --quiet
-docker compose -f compose.yaml -f compose.production.yaml -f compose.https.yaml up -d --build
+docker compose -f docker-compose.yml -f compose.production.yaml -f compose.https.yaml config --quiet
+docker compose -f docker-compose.yml -f compose.production.yaml -f compose.https.yaml up -d --build
 ```
 
 Caddy obtains HTTPS for the approved hostname and proxies only the frontend; ports 80/443 are published by the HTTPS override. Keep the backend internal. Use a trusted proxy address configuration before relying on forwarded client IPs; never trust arbitrary internet-supplied X-Forwarded-For. The default Uvicorn trusted-proxy configuration is conservative. See [Docker's production override guidance](https://docs.docker.com/compose/how-tos/production/).
